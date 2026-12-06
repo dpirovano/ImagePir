@@ -28,6 +28,23 @@ struct FolderModel {
         }
     }
 
+    /// The folder listed again: the current file stays selected if it still exists,
+    /// otherwise the file now at the same position is.
+    func reloaded(isSupported: (URL) -> Bool = SupportedTypes.isSupported) -> FolderModel {
+        var copy = self
+        copy.files = Self.listImages(in: folder, isSupported: isSupported)
+        if let current, !copy.files.contains(current), FileManager.default.fileExists(atPath: current.path) {
+            copy.files.append(current) // opened although its type isn't listed: keep it reachable
+            copy.files.sort(by: Self.finderOrder)
+        }
+        if let current, let found = copy.files.firstIndex(of: current) {
+            copy.index = found
+        } else {
+            copy.index = min(index, max(copy.files.count - 1, 0))
+        }
+        return copy
+    }
+
     static func listImages(in folder: URL, isSupported: (URL) -> Bool) -> [URL] {
         let keys: [URLResourceKey] = [.isRegularFileKey, .contentTypeKey]
         let contents = (try? FileManager.default.contentsOfDirectory(

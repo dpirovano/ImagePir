@@ -6,6 +6,8 @@ struct PhotoEntry: @unchecked Sendable {
     let image: LoadedImage?
     let overlay: PhotoMetadata
     let sections: [MetadataSection]
+    /// The file's modification date when it was read, to notice when it changes.
+    var modified: Date?
 }
 
 /// Decodes photos off the main thread, shares work already under way, keeps the photos
@@ -74,6 +76,24 @@ final class ImagePipeline {
         }
     }
 
+    /// Forgets cached photos that are no longer in `files` or whose file changed since it
+    /// was read, and returns them.
+    @discardableResult
+    func forgetStale(keeping files: Set<URL>) -> Set<URL> {
+        var stale: Set<URL> = []
+        for (url, entry) in cache {
+            // FileManager rather than URL resource values, which are cached.
+            let modified = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+            if !files.contains(url) || modified != entry.modified { stale.insert(url) }
+        }
+        for url in stale { evict(url) }
+        for (url, work) in inFlight where !files.contains(url) {
+            work.task.cancel()
+            inFlight[url] = nil
+        }
+        return stale
+    }
+
     func removeAll() {
         inFlight.values.forEach { $0.task.cancel() }
         inFlight.removeAll()
@@ -118,7 +138,8 @@ final class ImagePipeline {
         let image = ImageLoader.loadFitted(url: url, maxPixelSize: maxPixelSize, allowPreview: allowPreview)
         guard !Task.isCancelled else { return nil }
         let metadata = MetadataReader.read(url: url)
-        return PhotoEntry(image: image, overlay: metadata.overlay, sections: metadata.sections)
+        return PhotoEntry(image: image, overlay: metadata.overlay, sections: metadata.sections,
+                          modified: metadata.file.modified)
     }
 
     private func store(_ entry: PhotoEntry, for url: URL) {

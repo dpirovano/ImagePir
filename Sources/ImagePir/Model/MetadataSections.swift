@@ -23,6 +23,8 @@ struct FileInfo: Sendable {
     var typeDescription: String?
 
     static func read(_ url: URL) -> FileInfo {
+        var url = url
+        url.removeAllCachedResourceValues() // URLs cache attributes: the file may have changed since
         let values = try? url.resourceValues(
             forKeys: [.fileSizeKey, .creationDateKey, .contentModificationDateKey, .contentTypeKey])
         return FileInfo(size: values?.fileSize.map(Int64.init), created: values?.creationDate,
@@ -34,13 +36,13 @@ struct FileInfo: Sendable {
 /// Reads everything the overlay and the EXIF panel show, in one pass (no pixels decoded).
 enum MetadataReader {
     static func read(url: URL, locale: Locale = .current, timeZone: TimeZone = .current)
-        -> (overlay: PhotoMetadata, sections: [MetadataSection]) {
+        -> (overlay: PhotoMetadata, sections: [MetadataSection], file: FileInfo) {
         let info = FileInfo.read(url)
         let properties = readProperties(url)
         let overlay = PhotoMetadata(url: url, properties: properties, fileSize: info.size)
         let sections = MetadataSections.build(url: url, properties: properties, file: info,
                                               locale: locale, timeZone: timeZone)
-        return (overlay, sections)
+        return (overlay, sections, info)
     }
 
     static func readProperties(_ url: URL) -> [CFString: Any] {

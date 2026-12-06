@@ -20,6 +20,10 @@ final class InfoOverlayModel {
 
     func update(metadata: PhotoMetadata?, index: Int, count: Int) {
         lines = metadata?.overlayLines() ?? []
+        setPosition(index: index, count: count)
+    }
+
+    func setPosition(index: Int, count: Int) {
         position = count > 0 ? "\(index + 1) / \(count)" : nil
     }
 }

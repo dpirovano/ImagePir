@@ -23,6 +23,10 @@ final class ThumbnailProvider: @unchecked Sendable {
         cache.totalCostLimit = 200 * 1024 * 1024 // bytes of decoded thumbnails
     }
 
+    func forget(_ url: URL) {
+        cache.removeObject(forKey: url as NSURL)
+    }
+
     func cached(_ url: URL) -> CGImage? {
         cache.object(forKey: url as NSURL)
     }

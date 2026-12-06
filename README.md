@@ -17,6 +17,12 @@ open -a build/ImagePir.app ~/Pictures/foto.jpg
 
 Senza argomenti l'app chiede una foto o una cartella. Dopo la prima compilazione ImagePir compare in Finder → clic destro → "Apri con".
 
+ImagePir tiene d'occhio la cartella aperta: se aggiungi, cancelli o rinomini file, o se un programma salva sopra la foto che stai guardando, la vista si aggiorna da sola.
+
+Alla prima apertura di una foto in Scrivania, Documenti, Download, su un disco esterno o di rete, macOS chiede il permesso di leggere la cartella. Siccome l'app è firmata solo localmente, la richiesta può ripresentarsi dopo ogni nuova compilazione. Se neghi il permesso, ImagePir mostra solo il file aperto.
+
+L'icona si rigenera con `swift scripts/make-icon.swift` (scrive `Resources/AppIcon.icns`).
+
 ```bash
 swift test --scratch-path ~/Library/Caches/ImagePir/build   # test unitari
 ```

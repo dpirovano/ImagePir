@@ -28,6 +28,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         didSet { UserDefaults.standard.set(isStripPinned, forKey: "ThumbnailStripPinned") }
     }
     private var folder: FolderModel?
+    private var watcher: FolderWatcher?
     private var loadTask: Task<Void, Never>?
     private var fullResolutionTask: Task<Void, Never>?
     /// The fitted image whose full-resolution decode `fullResolutionTask` is producing.
@@ -117,7 +118,10 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
 
     func open(_ url: URL) {
         let model = FolderModel(opening: url)
-        if model.folder != folder?.folder { pipeline.removeAll() }
+        if model.folder != folder?.folder {
+            pipeline.removeAll()
+            watcher = FolderWatcher(folder: model.folder) { [weak self] in self?.folderChanged() }
+        }
         folder = model
         direction = 1
         if let window, !window.isVisible {
@@ -130,12 +134,44 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         if isStripPinned { setStripVisible(true, animated: false) }
         if isPanelPinned { setPanelVisible(true, animated: false) }
         if model.isEmpty {
-            window?.title = model.folder.lastPathComponent
-            overlay.update(metadata: nil, index: 0, count: 0)
-            panel.sections = []
-            canvas.showMessage("Nessuna immagine in “\(model.folder.lastPathComponent)”")
+            showEmptyFolder(model)
         } else {
             showCurrent()
+        }
+    }
+
+    private func showEmptyFolder(_ model: FolderModel) {
+        loadTask?.cancel()
+        fullResolutionTask?.cancel()
+        displayed = nil
+        window?.title = model.folder.lastPathComponent
+        overlay.update(metadata: nil, index: 0, count: 0)
+        panel.sections = []
+        canvas.showMessage("Nessuna immagine in “\(model.folder.lastPathComponent)”")
+    }
+
+    /// Files were added, removed or renamed in the folder: list it again, keep the current
+    /// photo if it is still there, and reload any photo whose file changed.
+    private func folderChanged() {
+        guard let old = folder else { return }
+        let new = old.reloaded()
+        let stale = pipeline.forgetStale(keeping: Set(new.files))
+        stale.forEach(ThumbnailProvider.shared.forget)
+        let currentChanged = new.current != old.current || old.current.map(stale.contains) == true
+        guard new.files != old.files || currentChanged else { return }
+
+        folder = new
+        strip.setFiles(new.files, current: new.index)
+        if new.isEmpty {
+            showEmptyFolder(new)
+        } else if currentChanged {
+            showCurrent()
+        } else {
+            overlay.setPosition(index: new.index, count: new.files.count)
+            let neighbours = Self.prefetchOrder(around: new.index, count: new.files.count, direction: direction)
+                .map { new.files[$0] }
+            pipeline.keep(Set(neighbours + [new.files[new.index]]))
+            pipeline.prefetch(neighbours)
         }
     }
 

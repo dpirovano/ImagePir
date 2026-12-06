@@ -28,6 +28,18 @@
 	<string>NSApplication</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>ImagePir legge le foto delle schede di memoria e dei dischi esterni che apri.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>ImagePir legge le foto dei dischi di rete che apri.</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
