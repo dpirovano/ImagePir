@@ -23,7 +23,7 @@ swift test --scratch-path ~/Library/Caches/ImagePir/build   # test unitari
 
 Il progetto sta in una cartella sincronizzata da iCloud: per questo la compilazione usa una cartella fuori dal progetto (`~/Library/Caches/ImagePir/build`), altrimenti iCloud aggiunge attributi ai file che fanno fallire la firma.
 
-Nei test non usare `@Test(arguments:)` con tuple: con i Command Line Tools attuali manda in crash il plugin delle macro di Swift Testing (errore "plugin for module 'TestingMacros' not found" su tutti i file). Meglio un ciclo `for` dentro un test normale.
+Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found" su tutti i file, di solito c'è un normale errore di compilazione nascosto tra quei messaggi: filtrali (`swift test … 2>&1 | grep error: | grep -v TestingMacros`) per trovarlo. Sono stati segnalati anche crash del plugin con `@Test(arguments:)` usato con tuple, quindi meglio un ciclo `for` dentro un test normale.
 
 ## Mouse
 
@@ -34,6 +34,7 @@ Nei test non usare `@Test(arguments:)` con tuple: con i Command Line Tools attua
 | Tieni premuto e rotellina | cambia lo zoom (dalla foto adattata fino all'800%) |
 | Rilascia | torna ad adatta allo schermo |
 | Rotellina | foto successiva / precedente |
+| Mouse al bordo superiore | mostra la striscia di miniature (clic per aprire, rotellina per scorrerla) |
 
 ## Tasti
 
@@ -43,5 +44,6 @@ Nei test non usare `@Test(arguments:)` con tuple: con i Command Line Tools attua
 | ← ↑ Backspace PagSu | foto precedente |
 | Home / Fine | prima / ultima |
 | F | mostra / nasconde le informazioni in alto a sinistra |
+| T | tiene fissa / libera la striscia di miniature |
 | ⌘O | apri |
 | Esc, ⌘Q | esci |

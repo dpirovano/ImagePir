@@ -45,6 +45,17 @@ enum CanvasGeometry {
         return snap(CGRect(origin: CGPoint(x: x, y: y), size: zoomedSize), scale: max(backingScale, 1))
     }
 
+    /// Whether the thumbnail strip should appear (true), disappear (false) or stay as it is (nil)
+    /// for a mouse at height `mouseY` in a view `viewHeight` tall (origin at the bottom):
+    /// it appears at the top edge and goes away once the mouse is well below it.
+    static func stripVisibilityChange(mouseY: CGFloat, viewHeight: CGFloat, stripHeight: CGFloat,
+                                      isVisible: Bool) -> Bool? {
+        let fromTop = viewHeight - mouseY
+        if !isVisible, fromTop <= 6 { return true }
+        if isVisible, fromTop > stripHeight + 40 { return false }
+        return nil
+    }
+
     static func snap(_ rect: CGRect, scale: CGFloat) -> CGRect {
         func r(_ v: CGFloat) -> CGFloat { (v * scale).rounded() / scale }
         let minX = r(rect.minX), minY = r(rect.minY)

@@ -11,6 +11,14 @@ final class FullScreenWindow: NSWindow {
 final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private let canvas: ImageCanvasView
     private let overlay = InfoOverlayModel()
+    private let strip = ThumbnailStripView(frame: .zero)
+    private var stripTop: NSLayoutConstraint!
+    private var overlayTop: NSLayoutConstraint!
+    private var isStripVisible = false
+    /// Strip kept on screen with T (remembered between launches).
+    private var isStripPinned = UserDefaults.standard.bool(forKey: "ThumbnailStripPinned") {
+        didSet { UserDefaults.standard.set(isStripPinned, forKey: "ThumbnailStripPinned") }
+    }
     private var folder: FolderModel?
     private var loadTask: Task<Void, Never>?
     private var fullResolutionTask: Task<Void, Never>?
@@ -39,10 +47,20 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         overlayView.sizingOptions = [.intrinsicContentSize]
         overlayView.translatesAutoresizingMaskIntoConstraints = false
         canvas.addSubview(overlayView)
+        overlayTop = overlayView.topAnchor.constraint(equalTo: canvas.topAnchor, constant: 16)
+
+        strip.translatesAutoresizingMaskIntoConstraints = false
+        canvas.addSubview(strip)
+        stripTop = strip.topAnchor.constraint(equalTo: canvas.topAnchor, constant: -ThumbnailStripView.height)
         NSLayoutConstraint.activate([
-            overlayView.topAnchor.constraint(equalTo: canvas.topAnchor, constant: 16),
+            overlayTop,
             overlayView.leadingAnchor.constraint(equalTo: canvas.leadingAnchor, constant: 16),
+            stripTop,
+            strip.leadingAnchor.constraint(equalTo: canvas.leadingAnchor),
+            strip.trailingAnchor.constraint(equalTo: canvas.trailingAnchor),
+            strip.heightAnchor.constraint(equalToConstant: ThumbnailStripView.height),
         ])
+        strip.isHidden = true
 
         super.init(window: window)
         window.delegate = self
@@ -51,6 +69,12 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
             self?.navigate { forward ? $0.next() : $0.previous() }
         }
         canvas.onNeedFullResolution = { [weak self] in self?.loadFullResolution(delay: .zero) }
+        canvas.onMouseMoved = { [weak self] point in self?.mouseMoved(to: point) }
+        strip.onSelect = { [weak self] index in
+            guard let self else { return }
+            self.navigate { $0.move(to: index) }
+            self.window?.makeFirstResponder(self.canvas)
+        }
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged),
@@ -76,6 +100,8 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         showWindow(nil)
         window?.makeFirstResponder(canvas)
         NSApp.activate()
+        strip.setFiles(model.files, current: model.index)
+        if isStripPinned { setStripVisible(true, animated: false) }
         if model.isEmpty {
             window?.title = model.folder.lastPathComponent
             overlay.update(metadata: nil, index: 0, count: 0)
@@ -89,6 +115,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         guard let url = folder?.current else { return }
         window?.title = url.lastPathComponent
         window?.representedURL = url
+        if let index = folder?.index { strip.setCurrent(index, animated: isStripVisible) }
 
         loadTask?.cancel()
         fullResolutionTask?.cancel()
@@ -161,6 +188,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
             switch event.charactersIgnoringModifiers?.lowercased() {
             case "f":
                 overlay.isVisible.toggle()
+            case "t":
+                isStripPinned.toggle()
+                setStripVisible(isStripPinned, animated: true)
             default:
                 return false
             }
@@ -176,6 +206,46 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         } else {
             NSSound.beep()
         }
+    }
+
+    // MARK: Thumbnail strip
+
+    private func mouseMoved(to point: CGPoint) {
+        guard !isStripPinned, !canvas.isZoomed,
+              let show = CanvasGeometry.stripVisibilityChange(
+                mouseY: point.y, viewHeight: canvas.bounds.height,
+                stripHeight: ThumbnailStripView.height, isVisible: isStripVisible)
+        else { return }
+        setStripVisible(show, animated: true)
+    }
+
+    private func setStripVisible(_ visible: Bool, animated: Bool) {
+        guard visible != isStripVisible else { return }
+        isStripVisible = visible
+        if visible {
+            strip.isHidden = false
+            strip.scrollToCurrent(animated: false)
+        }
+        let stripConstant = visible ? 0 : -ThumbnailStripView.height
+        let overlayConstant = visible ? ThumbnailStripView.height + 16 : 16
+        guard animated else {
+            stripTop.constant = stripConstant
+            overlayTop.constant = overlayConstant
+            strip.isHidden = !visible
+            return
+        }
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.18
+            context.allowsImplicitAnimation = true
+            stripTop.animator().constant = stripConstant
+            overlayTop.animator().constant = overlayConstant
+            canvas.layoutSubtreeIfNeeded()
+        }, completionHandler: { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, !self.isStripVisible else { return }
+                self.strip.isHidden = true
+            }
+        })
     }
 
     // MARK: Screen changes

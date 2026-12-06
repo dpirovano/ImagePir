@@ -112,7 +112,7 @@ Flusso: `AppDelegate` riceve l'URL → `FolderModel` scansiona la cartella e pos
 | M1 Scheletro ✅ | Pacchetto SPM, `make-app.sh`, finestra nera a tutto schermo, apertura da Finder e da CLI, immagine adattata, frecce per navigare | `open -a ImagePir foto.jpg` mostra la foto e le frecce scorrono la cartella |
 | M2 Zoom/pan ✅ | Matematica di zoom e pan, piena risoluzione asincrona, rotellina | Clic e trascinamento esplorano un file da 45 MP senza scatti |
 | M3 Overlay ✅ | `MetadataReader`, `PhotoMetadata` e la sua formattazione, overlay | Dati corretti su JPEG, HEIC e RAW di prova |
-| M4 Navigatore | Striscia miniature lazy, auto-nascondi | Cartella di 2.000 file fluida |
+| M4 Navigatore ✅ | Striscia miniature lazy, auto-nascondi | Cartella di 2.000 file fluida (non ancora provata con 2.000 file) |
 | M5 Pannello EXIF | Pannello a scomparsa con tutte le sezioni | |
 | M6 Formati e prestazioni | RAW con `CIRAWFilter`, precarico, cache, misure con `os_signpost` | Target del §6 rispettati |
 | M7 Rifinitura | Icona, tipi di documento per "Apri con", gestione errori (file corrotti, cartella vuota, file cancellato) | `.app` pronta da usare ogni giorno |

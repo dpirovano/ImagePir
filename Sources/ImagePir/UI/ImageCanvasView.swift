@@ -27,6 +27,8 @@ final class ImageCanvasView: NSView {
     var onNavigate: ((Bool) -> Void)?
     /// The user started zooming and the full-resolution image isn't there yet.
     var onNeedFullResolution: (() -> Void)?
+    /// The mouse moved (button up), in canvas coordinates.
+    var onMouseMoved: ((CGPoint) -> Void)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -152,6 +154,10 @@ final class ImageCanvasView: NSView {
     }
 
     // MARK: Mouse
+
+    override func mouseMoved(with event: NSEvent) {
+        onMouseMoved?(convert(event.locationInWindow, from: nil))
+    }
 
     override func mouseDown(with event: NSEvent) {
         guard loaded != nil else { return }
