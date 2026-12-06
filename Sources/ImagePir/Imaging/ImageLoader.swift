@@ -8,9 +8,18 @@ import UniformTypeIdentifiers
 struct LoadedImage: @unchecked Sendable {
     let image: CGImage
     let originalPixelSize: CGSize
+
+    /// True when `image` has fewer pixels than the file, so zooming in needs a full decode.
+    var isDownsampled: Bool { Double(max(image.width, image.height)) < max(originalPixelSize.width, originalPixelSize.height) - 1 }
 }
 
 enum ImageLoader {
+    /// Decodes `url` at its full size (EXIF orientation applied), for viewing at 100% and above.
+    /// For RAW files this is the embedded preview when it is (nearly) full size.
+    static func loadFullResolution(url: URL) -> LoadedImage? {
+        loadFitted(url: url, maxPixelSize: .max)
+    }
+
     /// Decodes `url` so that its longer side is at most `maxPixelSize`, with EXIF
     /// orientation applied. Never upscales. Safe to call from any thread.
     static func loadFitted(url: URL, maxPixelSize: Int) -> LoadedImage? {
@@ -25,9 +34,9 @@ enum ImageLoader {
 
         var options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: target,
             kCGImageSourceShouldCacheImmediately: true,
         ]
+        if target < .max { options[kCGImageSourceThumbnailMaxPixelSize] = target }
 
         var image: CGImage?
         let typeID = CGImageSourceGetType(source) as String?

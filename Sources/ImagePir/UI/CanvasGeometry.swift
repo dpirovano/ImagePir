@@ -16,6 +16,35 @@ enum CanvasGeometry {
         return snap(rect, scale: scale)
     }
 
+    /// Size in points of an image shown at `zoom` (1 = 100%, one image pixel per screen pixel).
+    static func zoomedSize(imagePixelSize: CGSize, zoom: CGFloat, backingScale: CGFloat) -> CGSize {
+        let scale = max(backingScale, 1)
+        return CGSize(width: imagePixelSize.width * zoom / scale, height: imagePixelSize.height * zoom / scale)
+    }
+
+    /// Where a zoomed image goes while the mouse button is held (FastStone-style panning).
+    ///
+    /// The cursor's position inside the fitted image picks the image point shown under
+    /// the cursor, so pressing keeps the point you clicked under the cursor, and moving
+    /// from one edge of the fitted image to the other travels across the whole image.
+    /// The image never leaves a black gap at a screen edge, and is centered on any axis
+    /// where it is smaller than the screen.
+    static func zoomedRect(fitRect: CGRect, zoomedSize: CGSize, cursor: CGPoint,
+                           bounds: CGRect, backingScale: CGFloat) -> CGRect {
+        func axis(fitMin: CGFloat, fitLength: CGFloat, size: CGFloat,
+                  cursor: CGFloat, boundsMin: CGFloat, boundsLength: CGFloat) -> CGFloat {
+            if size <= boundsLength { return boundsMin + (boundsLength - size) / 2 }
+            let fraction = fitLength > 0 ? min(max((cursor - fitMin) / fitLength, 0), 1) : 0.5
+            let origin = cursor - fraction * size
+            return min(max(origin, boundsMin + boundsLength - size), boundsMin)
+        }
+        let x = axis(fitMin: fitRect.minX, fitLength: fitRect.width, size: zoomedSize.width,
+                     cursor: cursor.x, boundsMin: bounds.minX, boundsLength: bounds.width)
+        let y = axis(fitMin: fitRect.minY, fitLength: fitRect.height, size: zoomedSize.height,
+                     cursor: cursor.y, boundsMin: bounds.minY, boundsLength: bounds.height)
+        return snap(CGRect(origin: CGPoint(x: x, y: y), size: zoomedSize), scale: max(backingScale, 1))
+    }
+
     static func snap(_ rect: CGRect, scale: CGFloat) -> CGRect {
         func r(_ v: CGFloat) -> CGFloat { (v * scale).rounded() / scale }
         let minX = r(rect.minX), minY = r(rect.minY)

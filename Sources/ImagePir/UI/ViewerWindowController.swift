@@ -12,6 +12,10 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private let canvas: ImageCanvasView
     private var folder: FolderModel?
     private var loadTask: Task<Void, Never>?
+    private var fullResolutionTask: Task<Void, Never>?
+    /// The fitted image whose full-resolution decode `fullResolutionTask` is producing.
+    private var fullResolutionOwner: LoadedImage?
+    private var displayed: (url: URL, image: LoadedImage)?
 
     var hasContent: Bool { folder != nil }
 
@@ -33,6 +37,10 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         super.init(window: window)
         window.delegate = self
         canvas.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
+        canvas.onNavigate = { [weak self] forward in
+            self?.navigate { forward ? $0.next() : $0.previous() }
+        }
+        canvas.onNeedFullResolution = { [weak self] in self?.loadFullResolution(delay: .zero) }
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged),
@@ -72,6 +80,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         window?.representedURL = url
 
         loadTask?.cancel()
+        fullResolutionTask?.cancel()
+        fullResolutionOwner = nil
+        displayed = nil
         let maxPixelSize = canvas.maxDisplayPixelSize
         loadTask = Task { [weak self] in
             let result = await Task.detached(priority: .userInitiated) {
@@ -79,10 +90,34 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
             }.value
             guard !Task.isCancelled, let self, self.folder?.current == url else { return }
             if let result {
+                self.displayed = (url, result)
                 self.canvas.show(result)
+                // Decode the full-size image shortly after, so pressing the mouse shows sharp
+                // pixels at once; the pause skips it while flipping quickly through photos.
+                self.loadFullResolution(delay: .milliseconds(350))
             } else {
                 self.canvas.showMessage("Impossibile aprire “\(url.lastPathComponent)”")
             }
+        }
+    }
+
+    /// Starts decoding the displayed image at full size, unless already done or under way.
+    private func loadFullResolution(delay: Duration) {
+        guard let displayed, displayed.image.isDownsampled,
+              fullResolutionOwner?.image !== displayed.image.image else { return }
+        fullResolutionTask?.cancel()
+        fullResolutionOwner = displayed.image
+        let (url, owner) = displayed
+        fullResolutionTask = Task { [weak self] in
+            if delay > .zero {
+                try? await Task.sleep(for: delay)
+                if Task.isCancelled { return }
+            }
+            let full = await Task.detached(priority: .userInitiated) {
+                ImageLoader.loadFullResolution(url: url)
+            }.value
+            guard !Task.isCancelled, let self, let full else { return }
+            self.canvas.setFullResolution(full.image, for: owner)
         }
     }
 
@@ -137,5 +172,6 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         loadTask?.cancel()
+        fullResolutionTask?.cancel()
     }
 }

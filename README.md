@@ -18,8 +18,20 @@ open -a build/ImagePir.app ~/Pictures/foto.jpg
 Senza argomenti l'app chiede una foto o una cartella. Dopo la prima compilazione ImagePir compare in Finder → clic destro → "Apri con".
 
 ```bash
-swift test                     # test unitari
+swift test --scratch-path ~/Library/Caches/ImagePir/build   # test unitari
 ```
+
+Il progetto sta in una cartella sincronizzata da iCloud: per questo la compilazione usa una cartella fuori dal progetto (`~/Library/Caches/ImagePir/build`), altrimenti iCloud aggiunge attributi ai file che fanno fallire la firma.
+
+## Mouse
+
+| Gesto | Azione |
+|-------|--------|
+| Tieni premuto il tasto sinistro | zoom al 100% sul punto cliccato |
+| Tieni premuto e muovi | sposta l'inquadratura: da un bordo all'altro della foto adattata percorri tutta l'immagine |
+| Tieni premuto e rotellina | cambia lo zoom (dalla foto adattata fino all'800%) |
+| Rilascia | torna ad adatta allo schermo |
+| Rotellina | foto successiva / precedente |
 
 ## Tasti
 
