@@ -86,6 +86,15 @@ final class ImageCanvasView: NSView {
         setImageFrame(fitRect, animated: false)
     }
 
+    /// Swaps in a better screen-sized decode of the same photo, keeping any zoom in progress.
+    func replaceFitted(_ image: LoadedImage) {
+        guard loaded != nil else { return show(image) }
+        loaded = image
+        if !image.isDownsampled { fullResolution = image.image }
+        // While zoomed, keep the full-resolution image if there is one.
+        if zoom == nil || fullResolution == nil { imageLayer.contents = image.image }
+    }
+
     /// Supplies the full-size decode of the image currently shown (ignored if it changed).
     func setFullResolution(_ image: CGImage, for owner: LoadedImage) {
         guard let loaded, loaded.image === owner.image else { return }

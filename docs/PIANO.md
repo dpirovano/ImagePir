@@ -114,8 +114,19 @@ Flusso: `AppDelegate` riceve l'URL → `FolderModel` scansiona la cartella e pos
 | M3 Overlay ✅ | `MetadataReader`, `PhotoMetadata` e la sua formattazione, overlay | Dati corretti su JPEG, HEIC e RAW di prova |
 | M4 Navigatore ✅ | Striscia miniature lazy, auto-nascondi | Cartella di 2.000 file fluida (non ancora provata con 2.000 file) |
 | M5 Pannello EXIF ✅ | Pannello a scomparsa con tutte le sezioni | |
-| M6 Formati e prestazioni | RAW con `CIRAWFilter`, precarico, cache, misure con `os_signpost` | Target del §6 rispettati |
+| M6 Formati e prestazioni ✅ | RAW con `CIRAWFilter`, precarico, cache, misure con `os_signpost` | Target del §6 rispettati |
 | M7 Rifinitura | Icona, tipi di documento per "Apri con", gestione errori (file corrotti, cartella vuota, file cancellato) | `.app` pronta da usare ogni giorno |
+
+### Misure dopo M6 (MacBook, file letti dal disco foto, cache calda)
+
+| File | Prima immagine a schermo | Nitida a schermo intero | Piena risoluzione |
+|------|--------------------------|-------------------------|-------------------|
+| Sony A7R IV ARW (61 MP, anteprima incorporata 1616 px) | ~25 ms (anteprima) | ~600 ms (Core Image) | ~1,15 s |
+| Nikon Z6 III NEF (24 MP, anteprima a piena risoluzione) | ~150 ms | uguale | ~80 ms |
+| Canon R7 CR3 (32 MP, anteprima a piena risoluzione) | ~90 ms | uguale | ~105 ms |
+| JPEG 36 MP | ~205 ms | uguale | ~125 ms |
+
+Con il precaricamento (due foto nella direzione di marcia e una indietro) la foto successiva di solito è già pronta quando si preme il tasto. Il primo file letto a freddo dal disco può richiedere qualche secondo: dipende dal disco, non dalla decodifica.
 
 ## 8. Test
 

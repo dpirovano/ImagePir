@@ -33,6 +33,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     /// The fitted image whose full-resolution decode `fullResolutionTask` is producing.
     private var fullResolutionOwner: LoadedImage?
     private var displayed: (url: URL, image: LoadedImage)?
+    private lazy var pipeline = ImagePipeline(maxPixelSize: canvas.maxDisplayPixelSize)
+    /// +1 when moving forward through the folder, -1 backward: prefetch goes that way.
+    private var direction = 1
 
     var hasContent: Bool { folder != nil }
 
@@ -114,7 +117,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
 
     func open(_ url: URL) {
         let model = FolderModel(opening: url)
+        if model.folder != folder?.folder { pipeline.removeAll() }
         folder = model
+        direction = 1
         if let window, !window.isVisible {
             window.setFrame(Self.screenUnderMouse().frame, display: false)
         }
@@ -135,32 +140,66 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func showCurrent() {
-        guard let url = folder?.current else { return }
+        guard let folder, let url = folder.current else { return }
         window?.title = url.lastPathComponent
         window?.representedURL = url
-        if let index = folder?.index { strip.setCurrent(index, animated: isStripVisible) }
+        strip.setCurrent(folder.index, animated: isStripVisible)
 
         loadTask?.cancel()
         fullResolutionTask?.cancel()
         fullResolutionOwner = nil
         displayed = nil
-        let maxPixelSize = canvas.maxDisplayPixelSize
+        pipeline.maxPixelSize = canvas.maxDisplayPixelSize
+        let neighbours = Self.prefetchOrder(around: folder.index, count: folder.files.count, direction: direction)
+            .map { folder.files[$0] }
+        pipeline.keep(Set(neighbours + [url]))
+
+        if let entry = pipeline.cached(url) {
+            display(entry, for: url)
+            pipeline.prefetch(neighbours)
+            return
+        }
         loadTask = Task { [weak self] in
-            let (result, metadata) = await Task.detached(priority: .userInitiated) {
-                (ImageLoader.loadFitted(url: url, maxPixelSize: maxPixelSize), MetadataReader.read(url: url))
-            }.value
-            guard !Task.isCancelled, let self, let folder = self.folder, folder.current == url else { return }
-            self.overlay.update(metadata: metadata.overlay, index: folder.index, count: folder.files.count)
-            self.panel.sections = metadata.sections
-            if let result {
-                self.displayed = (url, result)
-                self.canvas.show(result)
-                // Decode the full-size image shortly after, so pressing the mouse shows sharp
-                // pixels at once; the pause skips it while flipping quickly through photos.
-                self.loadFullResolution(delay: .milliseconds(350))
-            } else {
-                self.canvas.showMessage("Impossibile aprire “\(url.lastPathComponent)”")
-            }
+            guard let entry = await self?.pipeline.load(url), let self, !Task.isCancelled,
+                  self.folder?.current == url else { return }
+            self.display(entry, for: url)
+            self.pipeline.prefetch(neighbours)
+        }
+    }
+
+    /// Photos to decode ahead of time: two in the direction of travel, one behind.
+    static func prefetchOrder(around index: Int, count: Int, direction: Int) -> [Int] {
+        let step = direction < 0 ? -1 : 1
+        return [index + step, index + 2 * step, index - step].filter { (0..<count).contains($0) }
+    }
+
+    private func display(_ entry: PhotoEntry, for url: URL) {
+        guard let folder else { return }
+        overlay.update(metadata: entry.overlay, index: folder.index, count: folder.files.count)
+        panel.sections = entry.sections
+        guard let image = entry.image else {
+            canvas.showMessage("Impossibile aprire “\(url.lastPathComponent)”")
+            return
+        }
+        displayed = (url, image)
+        canvas.show(image)
+        if image.isPreview {
+            refine(url)
+        } else {
+            // Decode the full-size image shortly after, so pressing the mouse shows sharp
+            // pixels at once; the pause skips it while flipping quickly through photos.
+            loadFullResolution(delay: .milliseconds(350))
+        }
+    }
+
+    /// Swaps a RAW's quick embedded preview for a proper development.
+    private func refine(_ url: URL) {
+        loadTask = Task { [weak self] in
+            guard let entry = await self?.pipeline.refine(url), let self, !Task.isCancelled,
+                  self.folder?.current == url, let image = entry.image else { return }
+            self.displayed = (url, image)
+            self.canvas.replaceFitted(image)
+            self.loadFullResolution(delay: .milliseconds(350))
         }
     }
 
@@ -171,17 +210,23 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         fullResolutionTask?.cancel()
         fullResolutionOwner = displayed.image
         let (url, owner) = displayed
-        fullResolutionTask = Task { [weak self] in
+        fullResolutionTask = Task(priority: .utility) { [weak self] in
             if delay > .zero {
                 try? await Task.sleep(for: delay)
                 if Task.isCancelled { return }
             }
-            let full = await Task.detached(priority: .userInitiated) {
-                ImageLoader.loadFullResolution(url: url)
-            }.value
+            let full = await Self.decodeFullResolution(url)
             guard !Task.isCancelled, let self, let full else { return }
             self.canvas.setFullResolution(full.image, for: owner)
         }
+    }
+
+    @concurrent
+    private static func decodeFullResolution(_ url: URL) async -> LoadedImage? {
+        guard !Task.isCancelled else { return nil }
+        let state = ImagePipeline.signposter.beginInterval("full resolution", id: ImagePipeline.signposter.makeSignpostID())
+        defer { ImagePipeline.signposter.endInterval("full resolution", state) }
+        return ImageLoader.loadFullResolution(url: url)
     }
 
     // MARK: Keyboard
@@ -227,7 +272,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
 
     private func navigate(_ step: (inout FolderModel) -> Bool) {
         guard var model = folder else { return }
+        let before = model.index
         if step(&model) {
+            direction = model.index < before ? -1 : 1
             folder = model
             showCurrent()
         } else {
@@ -319,5 +366,6 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         loadTask?.cancel()
         fullResolutionTask?.cancel()
+        pipeline.removeAll()
     }
 }

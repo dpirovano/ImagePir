@@ -23,6 +23,14 @@ swift test --scratch-path ~/Library/Caches/ImagePir/build   # test unitari
 
 Il progetto sta in una cartella sincronizzata da iCloud: per questo la compilazione usa una cartella fuori dal progetto (`~/Library/Caches/ImagePir/build`), altrimenti iCloud aggiunge attributi ai file che fanno fallire la firma.
 
+I test sui RAW girano solo se `IMAGEPIR_TEST_IMAGES` indica una cartella con file RAW (anche solo link simbolici: i RAW non stanno nel repository):
+
+```bash
+IMAGEPIR_TEST_IMAGES=~/percorso/cartella-raw swift test --scratch-path ~/Library/Caches/ImagePir/build
+```
+
+Per i tempi di caricamento, Instruments → Points of Interest / os_signpost mostra gli intervalli "decode" e "full resolution" (sottosistema `io.github.dpirovano.ImagePir`).
+
 Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found" su tutti i file, di solito c'è un normale errore di compilazione nascosto tra quei messaggi: filtrali (`swift test … 2>&1 | grep error: | grep -v TestingMacros`) per trovarlo. Sono stati segnalati anche crash del plugin con `@Test(arguments:)` usato con tuple, quindi meglio un ciclo `for` dentro un test normale.
 
 ## Mouse
