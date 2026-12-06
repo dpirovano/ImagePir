@@ -26,6 +26,6 @@ codesign --force --sign - "$APP" >/dev/null
 
 # Let Launch Services know about the app so "Open With" lists it.
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-[[ -x "$LSREGISTER" ]] && "$LSREGISTER" -f "$APP"
+[[ -x "$LSREGISTER" ]] && "$LSREGISTER" -f "$APP" || echo "warning: could not register with Launch Services"
 
 echo "Built $APP"

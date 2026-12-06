@@ -10,6 +10,7 @@ final class FullScreenWindow: NSWindow {
 @MainActor
 final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private let canvas: ImageCanvasView
+    private let overlay = InfoOverlayModel()
     private var folder: FolderModel?
     private var loadTask: Task<Void, Never>?
     private var fullResolutionTask: Task<Void, Never>?
@@ -33,6 +34,15 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         canvas = ImageCanvasView(frame: CGRect(origin: .zero, size: screen.frame.size))
         canvas.autoresizingMask = [.width, .height]
         window.contentView = canvas
+
+        let overlayView = PassthroughHostingView(rootView: InfoOverlayView(model: overlay))
+        overlayView.sizingOptions = [.intrinsicContentSize]
+        overlayView.translatesAutoresizingMaskIntoConstraints = false
+        canvas.addSubview(overlayView)
+        NSLayoutConstraint.activate([
+            overlayView.topAnchor.constraint(equalTo: canvas.topAnchor, constant: 16),
+            overlayView.leadingAnchor.constraint(equalTo: canvas.leadingAnchor, constant: 16),
+        ])
 
         super.init(window: window)
         window.delegate = self
@@ -68,6 +78,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         NSApp.activate()
         if model.isEmpty {
             window?.title = model.folder.lastPathComponent
+            overlay.update(metadata: nil, index: 0, count: 0)
             canvas.showMessage("Nessuna immagine in “\(model.folder.lastPathComponent)”")
         } else {
             showCurrent()
@@ -85,10 +96,11 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         displayed = nil
         let maxPixelSize = canvas.maxDisplayPixelSize
         loadTask = Task { [weak self] in
-            let result = await Task.detached(priority: .userInitiated) {
-                ImageLoader.loadFitted(url: url, maxPixelSize: maxPixelSize)
+            let (result, metadata) = await Task.detached(priority: .userInitiated) {
+                (ImageLoader.loadFitted(url: url, maxPixelSize: maxPixelSize), PhotoMetadata.read(url: url))
             }.value
-            guard !Task.isCancelled, let self, self.folder?.current == url else { return }
+            guard !Task.isCancelled, let self, let folder = self.folder, folder.current == url else { return }
+            self.overlay.update(metadata: metadata, index: folder.index, count: folder.files.count)
             if let result {
                 self.displayed = (url, result)
                 self.canvas.show(result)
@@ -146,7 +158,12 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         case Key.end:
             navigate { $0.last() }
         default:
-            return false
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "f":
+                overlay.isVisible.toggle()
+            default:
+                return false
+            }
         }
         return true
     }
