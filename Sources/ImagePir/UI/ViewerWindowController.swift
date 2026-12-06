@@ -15,6 +15,14 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private var stripTop: NSLayoutConstraint!
     private var overlayTop: NSLayoutConstraint!
     private var isStripVisible = false
+    private let panel = ExifPanelModel()
+    private var panelTrailing: NSLayoutConstraint!
+    private var panelHost: NSView!
+    private var isPanelVisible = false
+    /// EXIF panel kept on screen with I (remembered between launches).
+    private var isPanelPinned = UserDefaults.standard.bool(forKey: "ExifPanelPinned") {
+        didSet { UserDefaults.standard.set(isPanelPinned, forKey: "ExifPanelPinned") }
+    }
     /// Strip kept on screen with T (remembered between launches).
     private var isStripPinned = UserDefaults.standard.bool(forKey: "ThumbnailStripPinned") {
         didSet { UserDefaults.standard.set(isStripPinned, forKey: "ThumbnailStripPinned") }
@@ -62,6 +70,19 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         ])
         strip.isHidden = true
 
+        let panelView = NonFocusingHostingView(rootView: ExifPanelView(model: panel))
+        panelView.translatesAutoresizingMaskIntoConstraints = false
+        canvas.addSubview(panelView)
+        panelTrailing = panelView.trailingAnchor.constraint(equalTo: canvas.trailingAnchor, constant: ExifPanelView.width)
+        NSLayoutConstraint.activate([
+            panelTrailing,
+            panelView.topAnchor.constraint(equalTo: canvas.topAnchor),
+            panelView.bottomAnchor.constraint(equalTo: canvas.bottomAnchor),
+            panelView.widthAnchor.constraint(equalToConstant: ExifPanelView.width),
+        ])
+        panelView.isHidden = true
+        panelHost = panelView
+
         super.init(window: window)
         window.delegate = self
         canvas.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
@@ -102,9 +123,11 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         NSApp.activate()
         strip.setFiles(model.files, current: model.index)
         if isStripPinned { setStripVisible(true, animated: false) }
+        if isPanelPinned { setPanelVisible(true, animated: false) }
         if model.isEmpty {
             window?.title = model.folder.lastPathComponent
             overlay.update(metadata: nil, index: 0, count: 0)
+            panel.sections = []
             canvas.showMessage("Nessuna immagine in “\(model.folder.lastPathComponent)”")
         } else {
             showCurrent()
@@ -124,10 +147,11 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         let maxPixelSize = canvas.maxDisplayPixelSize
         loadTask = Task { [weak self] in
             let (result, metadata) = await Task.detached(priority: .userInitiated) {
-                (ImageLoader.loadFitted(url: url, maxPixelSize: maxPixelSize), PhotoMetadata.read(url: url))
+                (ImageLoader.loadFitted(url: url, maxPixelSize: maxPixelSize), MetadataReader.read(url: url))
             }.value
             guard !Task.isCancelled, let self, let folder = self.folder, folder.current == url else { return }
-            self.overlay.update(metadata: metadata, index: folder.index, count: folder.files.count)
+            self.overlay.update(metadata: metadata.overlay, index: folder.index, count: folder.files.count)
+            self.panel.sections = metadata.sections
             if let result {
                 self.displayed = (url, result)
                 self.canvas.show(result)
@@ -191,6 +215,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
             case "t":
                 isStripPinned.toggle()
                 setStripVisible(isStripPinned, animated: true)
+            case "i":
+                isPanelPinned.toggle()
+                setPanelVisible(isPanelPinned, animated: true)
             default:
                 return false
             }
@@ -211,12 +238,44 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     // MARK: Thumbnail strip
 
     private func mouseMoved(to point: CGPoint) {
-        guard !isStripPinned, !canvas.isZoomed,
-              let show = CanvasGeometry.stripVisibilityChange(
-                mouseY: point.y, viewHeight: canvas.bounds.height,
-                stripHeight: ThumbnailStripView.height, isVisible: isStripVisible)
-        else { return }
-        setStripVisible(show, animated: true)
+        guard !canvas.isZoomed else { return }
+        if !isStripPinned,
+           let show = CanvasGeometry.stripVisibilityChange(
+               mouseY: point.y, viewHeight: canvas.bounds.height,
+               stripHeight: ThumbnailStripView.height, isVisible: isStripVisible) {
+            setStripVisible(show, animated: true)
+        }
+        if !isPanelPinned,
+           let show = CanvasGeometry.edgePanelVisibilityChange(
+               distanceFromEdge: canvas.bounds.width - point.x,
+               panelSize: ExifPanelView.width, isVisible: isPanelVisible) {
+            setPanelVisible(show, animated: true)
+        }
+    }
+
+    // MARK: EXIF panel
+
+    private func setPanelVisible(_ visible: Bool, animated: Bool) {
+        guard visible != isPanelVisible else { return }
+        isPanelVisible = visible
+        if visible { panelHost.isHidden = false }
+        let constant = visible ? 0 : ExifPanelView.width
+        guard animated else {
+            panelTrailing.constant = constant
+            panelHost.isHidden = !visible
+            return
+        }
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.18
+            context.allowsImplicitAnimation = true
+            panelTrailing.animator().constant = constant
+            canvas.layoutSubtreeIfNeeded()
+        }, completionHandler: { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, !self.isPanelVisible else { return }
+                self.panelHost.isHidden = true
+            }
+        })
     }
 
     private func setStripVisible(_ visible: Bool, animated: Bool) {

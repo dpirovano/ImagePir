@@ -50,9 +50,14 @@ enum CanvasGeometry {
     /// it appears at the top edge and goes away once the mouse is well below it.
     static func stripVisibilityChange(mouseY: CGFloat, viewHeight: CGFloat, stripHeight: CGFloat,
                                       isVisible: Bool) -> Bool? {
-        let fromTop = viewHeight - mouseY
-        if !isVisible, fromTop <= 6 { return true }
-        if isVisible, fromTop > stripHeight + 40 { return false }
+        edgePanelVisibilityChange(distanceFromEdge: viewHeight - mouseY, panelSize: stripHeight, isVisible: isVisible)
+    }
+
+    /// Same rule for any panel that slides in from a screen edge: it appears when the mouse
+    /// touches the edge and goes away once the mouse is well past the panel.
+    static func edgePanelVisibilityChange(distanceFromEdge: CGFloat, panelSize: CGFloat, isVisible: Bool) -> Bool? {
+        if !isVisible, distanceFromEdge <= 6 { return true }
+        if isVisible, distanceFromEdge > panelSize + 40 { return false }
         return nil
     }
 

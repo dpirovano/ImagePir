@@ -48,12 +48,7 @@ struct PhotoMetadata: Equatable, Sendable {
     /// Reads a file's metadata (cheap: no pixels are decoded).
     static func read(url: URL) -> PhotoMetadata {
         let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize.map(Int64.init)
-        var properties: [CFString: Any] = [:]
-        if let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
-           CGImageSourceGetCount(source) > 0 {
-            properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
-        }
-        return PhotoMetadata(url: url, properties: properties, fileSize: fileSize)
+        return PhotoMetadata(url: url, properties: MetadataReader.readProperties(url), fileSize: fileSize)
     }
 
     // MARK: Overlay text

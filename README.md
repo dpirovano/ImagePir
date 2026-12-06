@@ -35,6 +35,7 @@ Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found
 | Rilascia | torna ad adatta allo schermo |
 | Rotellina | foto successiva / precedente |
 | Mouse al bordo superiore | mostra la striscia di miniature (clic per aprire, rotellina per scorrerla) |
+| Mouse al bordo destro | mostra il pannello EXIF (file, immagine, scatto, posizione, IPTC, tutti i tag) |
 
 ## Tasti
 
@@ -45,5 +46,6 @@ Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found
 | Home / Fine | prima / ultima |
 | F | mostra / nasconde le informazioni in alto a sinistra |
 | T | tiene fissa / libera la striscia di miniature |
+| I | tiene fisso / libera il pannello EXIF a destra |
 | ⌘O | apri |
 | Esc, ⌘Q | esci |
