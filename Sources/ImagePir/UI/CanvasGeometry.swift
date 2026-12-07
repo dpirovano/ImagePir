@@ -45,6 +45,24 @@ enum CanvasGeometry {
         return snap(CGRect(origin: CGPoint(x: x, y: y), size: zoomedSize), scale: max(backingScale, 1))
     }
 
+    /// Keeps a freely zoomed image (pinch) on screen: no black gap at a screen edge, and
+    /// centered on any axis where it is smaller than the screen.
+    static func clampedOrigin(_ origin: CGPoint, size: CGSize, bounds: CGRect) -> CGPoint {
+        func axis(_ origin: CGFloat, size: CGFloat, boundsMin: CGFloat, boundsLength: CGFloat) -> CGFloat {
+            if size <= boundsLength { return boundsMin + (boundsLength - size) / 2 }
+            return min(max(origin, boundsMin + boundsLength - size), boundsMin)
+        }
+        return CGPoint(x: axis(origin.x, size: size.width, boundsMin: bounds.minX, boundsLength: bounds.width),
+                       y: axis(origin.y, size: size.height, boundsMin: bounds.minY, boundsLength: bounds.height))
+    }
+
+    /// Origin of an image resized to `newSize` so that the image point under `anchor` stays there.
+    static func anchoredOrigin(oldRect: CGRect, newSize: CGSize, anchor: CGPoint) -> CGPoint {
+        let fx = oldRect.width > 0 ? (anchor.x - oldRect.minX) / oldRect.width : 0.5
+        let fy = oldRect.height > 0 ? (anchor.y - oldRect.minY) / oldRect.height : 0.5
+        return CGPoint(x: anchor.x - fx * newSize.width, y: anchor.y - fy * newSize.height)
+    }
+
     /// Whether the thumbnail strip should appear (true), disappear (false) or stay as it is (nil)
     /// for a mouse at height `mouseY` in a view `viewHeight` tall (origin at the bottom):
     /// it appears at the top edge and goes away once the mouse is well below it.

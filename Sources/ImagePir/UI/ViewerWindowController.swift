@@ -27,6 +27,18 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private var isStripPinned = UserDefaults.standard.bool(forKey: "ThumbnailStripPinned") {
         didSet { UserDefaults.standard.set(isStripPinned, forKey: "ThumbnailStripPinned") }
     }
+    private let bottomBar = BottomBarModel()
+    private var bottomBarBottom: NSLayoutConstraint!
+    private var bottomBarHost: NSView!
+    private var isBottomBarVisible = false
+    /// Bottom bar kept on screen with B (remembered between launches).
+    private var isBottomBarPinned = UserDefaults.standard.bool(forKey: "BottomBarPinned") {
+        didSet { UserDefaults.standard.set(isBottomBarPinned, forKey: "BottomBarPinned") }
+    }
+    /// Whether RAW files with a JPEG/HEIC twin are shown while browsing (remembered between launches).
+    private var opensRawTwins = UserDefaults.standard.object(forKey: "OpensRawTwins") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(opensRawTwins, forKey: "OpensRawTwins") }
+    }
     private var folder: FolderModel?
     private var watcher: FolderWatcher?
     private var loadTask: Task<Void, Never>?
@@ -87,6 +99,21 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         panelView.isHidden = true
         panelHost = panelView
 
+        let barView = NonFocusingHostingView(rootView: BottomBarView(model: bottomBar))
+        barView.translatesAutoresizingMaskIntoConstraints = false
+        canvas.addSubview(barView)
+        // Ends where the EXIF panel starts, so the two never overlap.
+        bottomBarBottom = barView.bottomAnchor.constraint(equalTo: canvas.bottomAnchor, constant: BottomBarView.height)
+        NSLayoutConstraint.activate([
+            bottomBarBottom,
+            barView.leadingAnchor.constraint(equalTo: canvas.leadingAnchor),
+            barView.trailingAnchor.constraint(equalTo: panelView.leadingAnchor),
+            barView.heightAnchor.constraint(equalToConstant: BottomBarView.height),
+        ])
+        barView.isHidden = true
+        bottomBarHost = barView
+        bottomBar.opensRawTwins = opensRawTwins
+
         super.init(window: window)
         window.delegate = self
         canvas.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
@@ -95,6 +122,13 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         }
         canvas.onNeedFullResolution = { [weak self] in self?.loadFullResolution(delay: .zero) }
         canvas.onMouseMoved = { [weak self] point in self?.mouseMoved(to: point) }
+        canvas.onZoomChanged = { [weak self] zoom in self?.bottomBar.zoom = zoom }
+        bottomBar.onZoom = { [weak self] zoom in
+            guard let self else { return }
+            self.canvas.setZoom(zoom)
+            self.window?.makeFirstResponder(self.canvas)
+        }
+        bottomBar.onOpensRawTwinsChange = { [weak self] opens in self?.setOpensRawTwins(opens) }
         strip.onSelect = { [weak self] index in
             guard let self else { return }
             self.navigate { $0.move(to: index) }
@@ -117,7 +151,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     // MARK: Opening
 
     func open(_ url: URL) {
-        let model = FolderModel(opening: url)
+        let model = FolderModel(opening: url, hidesRawTwins: !opensRawTwins)
         if model.folder != folder?.folder {
             pipeline.removeAll()
             watcher = FolderWatcher(folder: model.folder) { [weak self] in self?.folderChanged() }
@@ -133,6 +167,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         strip.setFiles(model.files, current: model.index)
         if isStripPinned { setStripVisible(true, animated: false) }
         if isPanelPinned { setPanelVisible(true, animated: false) }
+        if isBottomBarPinned { setBottomBarVisible(true, animated: false) }
         if model.isEmpty {
             showEmptyFolder(model)
         } else {
@@ -159,12 +194,26 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         stale.forEach(ThumbnailProvider.shared.forget)
         let currentChanged = new.current != old.current || old.current.map(stale.contains) == true
         guard new.files != old.files || currentChanged else { return }
+        adopt(new, reloadCurrent: currentChanged)
+    }
 
+    /// The RAW twin checkbox changed: list the folder again with the new filter.
+    private func setOpensRawTwins(_ opens: Bool) {
+        opensRawTwins = opens
+        window?.makeFirstResponder(canvas)
+        guard let old = folder else { return }
+        let new = old.reloaded(hidesRawTwins: !opens)
+        guard new.files != old.files || new.current != old.current else { return }
+        adopt(new, reloadCurrent: new.current != old.current)
+    }
+
+    /// Switches to a new listing of the same folder.
+    private func adopt(_ new: FolderModel, reloadCurrent: Bool) {
         folder = new
         strip.setFiles(new.files, current: new.index)
         if new.isEmpty {
             showEmptyFolder(new)
-        } else if currentChanged {
+        } else if reloadCurrent {
             showCurrent()
         } else {
             overlay.setPosition(index: new.index, count: new.files.count)
@@ -299,6 +348,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
             case "i":
                 isPanelPinned.toggle()
                 setPanelVisible(isPanelPinned, animated: true)
+            case "b":
+                isBottomBarPinned.toggle()
+                setBottomBarVisible(isBottomBarPinned, animated: true)
             default:
                 return false
             }
@@ -321,7 +373,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     // MARK: Thumbnail strip
 
     private func mouseMoved(to point: CGPoint) {
-        guard !canvas.isZoomed else { return }
+        guard !canvas.isHeldZoom else { return }
         if !isStripPinned,
            let show = CanvasGeometry.stripVisibilityChange(
                mouseY: point.y, viewHeight: canvas.bounds.height,
@@ -334,6 +386,36 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
                panelSize: ExifPanelView.width, isVisible: isPanelVisible) {
             setPanelVisible(show, animated: true)
         }
+        if !isBottomBarPinned,
+           let show = CanvasGeometry.edgePanelVisibilityChange(
+               distanceFromEdge: point.y, panelSize: BottomBarView.height, isVisible: isBottomBarVisible) {
+            setBottomBarVisible(show, animated: true)
+        }
+    }
+
+    // MARK: Bottom bar
+
+    private func setBottomBarVisible(_ visible: Bool, animated: Bool) {
+        guard visible != isBottomBarVisible else { return }
+        isBottomBarVisible = visible
+        if visible { bottomBarHost.isHidden = false }
+        let constant = visible ? 0 : BottomBarView.height
+        guard animated else {
+            bottomBarBottom.constant = constant
+            bottomBarHost.isHidden = !visible
+            return
+        }
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.18
+            context.allowsImplicitAnimation = true
+            bottomBarBottom.animator().constant = constant
+            canvas.layoutSubtreeIfNeeded()
+        }, completionHandler: { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, !self.isBottomBarVisible else { return }
+                self.bottomBarHost.isHidden = true
+            }
+        })
     }
 
     // MARK: EXIF panel

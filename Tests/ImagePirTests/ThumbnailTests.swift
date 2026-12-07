@@ -17,6 +17,15 @@ import UniformTypeIdentifiers
         #expect(CanvasGeometry.stripVisibilityChange(mouseY: 500, viewHeight: height, stripHeight: strip, isVisible: true) == false)
     }
 
+    @MainActor @Test func cellShowsTheFileName() {
+        let item = ThumbnailItem()
+        item.loadView()
+        item.configure(url: URL(fileURLWithPath: "/photos/IMG_1234.CR3"), index: 0, isCurrent: true)
+        let cell = item.view as! ThumbnailCellView
+        #expect(cell.nameField.stringValue == "IMG_1234.CR3")
+        #expect(cell.nameField.lineBreakMode == .byTruncatingMiddle)
+    }
+
     @Test func thumbnailIsSmallAndOriented() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("ImagePir-\(UUID()).jpg")
         defer { try? FileManager.default.removeItem(at: url) }

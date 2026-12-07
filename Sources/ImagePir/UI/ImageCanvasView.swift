@@ -6,6 +6,9 @@ import QuartzCore
 /// Mouse: hold the left button to view at 100% around the point clicked, move to pan
 /// across the whole image, turn the wheel while holding to change the zoom, release
 /// to go back to fit. The wheel alone moves to the next/previous image.
+///
+/// Trackpad: pinch to zoom freely around the fingers; the zoom stays, and two fingers
+/// then move the image. Pinching back below the fitted size returns to fit.
 @MainActor
 final class ImageCanvasView: NSView {
     let imageLayer = CALayer()  // internal for tests
@@ -13,8 +16,18 @@ final class ImageCanvasView: NSView {
     private var loaded: LoadedImage?
     private var fullResolution: CGImage?
 
-    /// nil when fitted; otherwise the zoom while the mouse button is held (1 = 100%).
-    private var zoom: CGFloat?
+    /// How the image is shown. Zoom values: 1 = 100% (one image pixel per screen pixel).
+    enum ZoomState: Equatable {
+        case fitted
+        /// While the mouse button is held (position follows the cursor).
+        case held(zoom: CGFloat)
+        /// Pinch or a preset: stays until changed; `origin` is the image's bottom-left corner.
+        case free(zoom: CGFloat, origin: CGPoint)
+    }
+
+    private(set) var zoomState: ZoomState = .fitted {
+        didSet { if zoomLevel != oldValue.level { onZoomChanged?(zoomLevel) } }
+    }
     private var cursor: CGPoint = .zero
     private var scrollAccumulator: CGFloat = 0
     private var scrollGestureConsumed = false
@@ -29,6 +42,8 @@ final class ImageCanvasView: NSView {
     var onNeedFullResolution: (() -> Void)?
     /// The mouse moved (button up), in canvas coordinates.
     var onMouseMoved: ((CGPoint) -> Void)?
+    /// The zoom changed: nil when fitted, otherwise the zoom (1 = 100%).
+    var onZoomChanged: ((CGFloat?) -> Void)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -71,14 +86,17 @@ final class ImageCanvasView: NSView {
         return Int((max(size.width, size.height) * backingScale).rounded(.up))
     }
 
-    var isZoomed: Bool { zoom != nil }
+    var isZoomed: Bool { zoomState != .fitted }
+    var isHeldZoom: Bool { if case .held = zoomState { true } else { false } }
+    /// nil when fitted, otherwise the zoom (1 = 100%).
+    var zoomLevel: CGFloat? { zoomState.level }
 
     // MARK: Content
 
     func show(_ image: LoadedImage) {
         loaded = image
         fullResolution = image.isDownsampled ? nil : image.image
-        zoom = nil
+        zoomState = .fitted
         messageField.isHidden = true
         imageLayer.contents = image.image
         imageLayer.magnificationFilter = .linear
@@ -92,20 +110,20 @@ final class ImageCanvasView: NSView {
         loaded = image
         if !image.isDownsampled { fullResolution = image.image }
         // While zoomed, keep the full-resolution image if there is one.
-        if zoom == nil || fullResolution == nil { imageLayer.contents = image.image }
+        if !isZoomed || fullResolution == nil { imageLayer.contents = image.image }
     }
 
     /// Supplies the full-size decode of the image currently shown (ignored if it changed).
     func setFullResolution(_ image: CGImage, for owner: LoadedImage) {
         guard let loaded, loaded.image === owner.image else { return }
         fullResolution = image
-        if zoom != nil { imageLayer.contents = image }
+        if isZoomed { imageLayer.contents = image }
     }
 
     func showMessage(_ text: String) {
         loaded = nil
         fullResolution = nil
-        zoom = nil
+        zoomState = .fitted
         imageLayer.contents = nil
         imageLayer.isHidden = true
         messageField.stringValue = text
@@ -136,17 +154,32 @@ final class ImageCanvasView: NSView {
         updateFrame(animated: false)
     }
 
-    private func updateFrame(animated: Bool) {
-        guard let loaded else { return }
-        guard let zoom else {
-            setImageFrame(fitRect, animated: animated)
-            return
+    private func zoomedSize(_ zoom: CGFloat) -> CGSize {
+        guard let loaded else { return .zero }
+        return CanvasGeometry.zoomedSize(imagePixelSize: loaded.originalPixelSize, zoom: zoom, backingScale: backingScale)
+    }
+
+    /// Where the image is drawn in the current state (the model value, not an animation frame).
+    private var targetRect: CGRect {
+        switch zoomState {
+        case .fitted:
+            return fitRect
+        case .held(let zoom):
+            return CanvasGeometry.zoomedRect(
+                fitRect: fitRect, zoomedSize: zoomedSize(zoom), cursor: cursor, bounds: bounds, backingScale: backingScale)
+        case .free(let zoom, let origin):
+            return CanvasGeometry.snap(CGRect(origin: origin, size: zoomedSize(zoom)), scale: max(backingScale, 1))
         }
-        let size = CanvasGeometry.zoomedSize(
-            imagePixelSize: loaded.originalPixelSize, zoom: zoom, backingScale: backingScale)
-        let rect = CanvasGeometry.zoomedRect(
-            fitRect: fitRect, zoomedSize: size, cursor: cursor, bounds: bounds, backingScale: backingScale)
-        setImageFrame(rect, animated: animated)
+    }
+
+    private func updateFrame(animated: Bool) {
+        guard loaded != nil else { return }
+        if case .free(let zoom, let origin) = zoomState {
+            // The canvas may have been resized: keep the image on screen.
+            let clamped = CanvasGeometry.clampedOrigin(origin, size: zoomedSize(zoom), bounds: bounds)
+            if clamped != origin { zoomState = .free(zoom: zoom, origin: clamped) }
+        }
+        setImageFrame(targetRect, animated: animated)
     }
 
     private func setImageFrame(_ rect: CGRect, animated: Bool, completion: (() -> Void)? = nil) {
@@ -171,52 +204,115 @@ final class ImageCanvasView: NSView {
     override func mouseDown(with event: NSEvent) {
         guard loaded != nil else { return }
         cursor = convert(event.locationInWindow, from: nil)
-        zoom = 1
-        if let fullResolution {
-            imageLayer.contents = fullResolution
-        } else {
-            onNeedFullResolution?()
-        }
+        zoomState = .held(zoom: 1)
+        useFullResolution()
         updateMagnificationFilter()
         updateFrame(animated: false)
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard zoom != nil else { return }
+        guard isHeldZoom else { return }
         cursor = convert(event.locationInWindow, from: nil)
         updateFrame(animated: false)
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard zoom != nil, let loaded else { return }
-        zoom = nil
-        let fitted = loaded.image
-        setImageFrame(fitRect, animated: true) { [weak self] in
-            // Back to the screen-sized image once the shrink animation is over.
-            MainActor.assumeIsolated {
-                guard let self, self.zoom == nil, self.loaded?.image === fitted else { return }
-                self.imageLayer.contents = fitted
-                self.imageLayer.magnificationFilter = .linear
-            }
-        }
+        guard isHeldZoom else { return }
+        returnToFit(animated: true)
     }
 
     override func scrollWheel(with event: NSEvent) {
+        if case .free = zoomState, event.hasPreciseScrollingDeltas {
+            // Two fingers move the zoomed image, following the system's scroll direction.
+            scrollGestureConsumed = true // the rest of this gesture must not change photo
+            pan(by: CGVector(dx: event.scrollingDeltaX, dy: -event.scrollingDeltaY))
+            return
+        }
         var delta = event.scrollingDeltaY
         if event.isDirectionInvertedFromDevice { delta = -delta } // physical direction: > 0 = wheel up / away
-        if zoom != nil {
+        if case .held = zoomState {
             zoomByWheel(delta: delta, precise: event.hasPreciseScrollingDeltas)
         } else {
             navigateByWheel(event, delta: delta)
         }
     }
 
+    override func magnify(with event: NSEvent) {
+        guard !isHeldZoom else { return }
+        zoom(by: 1 + event.magnification, around: convert(event.locationInWindow, from: nil))
+    }
+
     private func zoomByWheel(delta: CGFloat, precise: Bool) {
-        guard let current = zoom, delta != 0 else { return }
+        guard case .held(let current) = zoomState, delta != 0 else { return }
         let factor = exp(delta * (precise ? 0.01 : 0.1))
-        zoom = min(max(current * factor, minZoom), Self.maxZoom)
+        zoomState = .held(zoom: min(max(current * factor, minZoom), Self.maxZoom))
         updateMagnificationFilter()
         updateFrame(animated: false)
+    }
+
+    // MARK: Free zoom (pinch, presets)
+
+    /// Multiplies the zoom keeping the image point under `point` where it is; below the
+    /// fitted size it goes back to fit.
+    func zoom(by factor: CGFloat, around point: CGPoint) {
+        guard loaded != nil, !isHeldZoom, factor > 0 else { return }
+        let current = zoomLevel ?? minZoom
+        let zoom = min(current * factor, Self.maxZoom)
+        if zoom <= minZoom * 1.001 {
+            if isZoomed { returnToFit(animated: false) }
+            return
+        }
+        setFreeZoom(zoom, anchor: point, animated: false)
+    }
+
+    /// Moves a freely zoomed image by `delta` points (ignored otherwise).
+    func pan(by delta: CGVector) {
+        guard case .free(let zoom, let origin) = zoomState else { return }
+        let moved = CGPoint(x: origin.x + delta.dx, y: origin.y + delta.dy)
+        zoomState = .free(zoom: zoom, origin: CanvasGeometry.clampedOrigin(moved, size: zoomedSize(zoom), bounds: bounds))
+        updateFrame(animated: false)
+    }
+
+    /// nil fits the image to the screen; otherwise zooms to `level` (1 = 100%) around the
+    /// point now at the center of the screen.
+    func setZoom(_ level: CGFloat?) {
+        guard loaded != nil, !isHeldZoom else { return }
+        guard let level else {
+            if isZoomed { returnToFit(animated: true) }
+            return
+        }
+        setFreeZoom(min(max(level, minZoom), Self.maxZoom), anchor: CGPoint(x: bounds.midX, y: bounds.midY), animated: true)
+    }
+
+    private func setFreeZoom(_ zoom: CGFloat, anchor: CGPoint, animated: Bool) {
+        let size = zoomedSize(zoom)
+        let origin = CanvasGeometry.anchoredOrigin(oldRect: targetRect, newSize: size, anchor: anchor)
+        if !isZoomed { useFullResolution() }
+        zoomState = .free(zoom: zoom, origin: CanvasGeometry.clampedOrigin(origin, size: size, bounds: bounds))
+        updateMagnificationFilter()
+        updateFrame(animated: animated)
+    }
+
+    private func useFullResolution() {
+        if let fullResolution {
+            imageLayer.contents = fullResolution
+        } else {
+            onNeedFullResolution?()
+        }
+    }
+
+    private func returnToFit(animated: Bool) {
+        guard let loaded else { return }
+        zoomState = .fitted
+        let fitted = loaded.image
+        setImageFrame(fitRect, animated: animated) { [weak self] in
+            // Back to the screen-sized image once the shrink animation is over.
+            MainActor.assumeIsolated {
+                guard let self, !self.isZoomed, self.loaded?.image === fitted else { return }
+                self.imageLayer.contents = fitted
+                self.imageLayer.magnificationFilter = .linear
+            }
+        }
     }
 
     /// One wheel notch, or one trackpad swipe, moves by one image; inertia is ignored.
@@ -240,12 +336,21 @@ final class ImageCanvasView: NSView {
 
     /// Smooth up to 200%, crisp pixels beyond (for checking focus).
     private func updateMagnificationFilter() {
-        imageLayer.magnificationFilter = (zoom ?? 1) >= 2 ? .nearest : .linear
+        imageLayer.magnificationFilter = (zoomLevel ?? 1) >= 2 ? .nearest : .linear
     }
 
     // MARK: Keyboard
 
     override func keyDown(with event: NSEvent) {
         if onKeyDown?(event) != true { super.keyDown(with: event) }
+    }
+}
+
+private extension ImageCanvasView.ZoomState {
+    var level: CGFloat? {
+        switch self {
+        case .fitted: nil
+        case .held(let zoom), .free(let zoom, _): zoom
+        }
     }
 }

@@ -97,4 +97,93 @@ import Testing
         #expect(asked == 1)
         #expect((canvas.imageLayer.contents as! CGImage) === full)
     }
+
+    // MARK: Free zoom (pinch, presets)
+
+    private var center: CGPoint { CGPoint(x: canvas.bounds.midX, y: canvas.bounds.midY) }
+
+    @Test func pinchKeepsThePointUnderTheFingers() {
+        let point = CGPoint(x: 500, y: 350)
+        let before = canvas.imageLayer.frame
+        let fraction = ((point.x - before.minX) / before.width, (point.y - before.minY) / before.height)
+        canvas.zoom(by: 3, around: point)
+        let after = canvas.imageLayer.frame
+        #expect(canvas.isZoomed && !canvas.isHeldZoom)
+        #expect(abs(after.width - before.width * 3) < 1)
+        #expect(abs((point.x - after.minX) / after.width - fraction.0) < 0.002)
+        #expect(abs((point.y - after.minY) / after.height - fraction.1) < 0.002)
+    }
+
+    @Test func pinchingBelowFitReturnsToFit() {
+        canvas.zoom(by: 0.5, around: center)
+        #expect(!canvas.isZoomed)
+        canvas.zoom(by: 2, around: center)
+        #expect(canvas.isZoomed)
+        canvas.zoom(by: 0.4, around: center)
+        #expect(!canvas.isZoomed)
+        #expect(canvas.imageLayer.frame == fitRect)
+    }
+
+    @Test func panStaysWithinTheImage() {
+        canvas.setZoom(1)
+        canvas.pan(by: CGVector(dx: 100_000, dy: 100_000))
+        #expect(canvas.imageLayer.frame.minX == 0 && canvas.imageLayer.frame.minY == 0)
+        canvas.pan(by: CGVector(dx: -100_000, dy: -100_000))
+        #expect(canvas.imageLayer.frame.maxX == canvas.bounds.maxX && canvas.imageLayer.frame.maxY == canvas.bounds.maxY)
+    }
+
+    @Test func presetsZoomToFixedLevelsAroundTheCenter() {
+        var reported: [CGFloat?] = []
+        canvas.onZoomChanged = { reported.append($0) }
+        canvas.setZoom(1)
+        #expect(canvas.imageLayer.frame.width == 6000 / scale)
+        #expect(abs(canvas.imageLayer.frame.midX - center.x) < 1)
+        canvas.setZoom(2)
+        #expect(canvas.imageLayer.frame.width == 12000 / scale)
+        canvas.setZoom(nil)
+        #expect(!canvas.isZoomed)
+        #expect(reported == [1, 2, nil])
+    }
+
+    @Test func newPhotoIsFitted() {
+        canvas.setZoom(2)
+        canvas.show(loaded)
+        #expect(!canvas.isZoomed)
+        #expect(canvas.imageLayer.frame == fitRect)
+    }
+
+    @Test func clickWhileFreelyZoomedBehavesAsUsual() {
+        canvas.setZoom(2)
+        canvas.mouseDown(with: mouse(.leftMouseDown, center))
+        #expect(canvas.isHeldZoom)
+        #expect(canvas.imageLayer.frame.width == 6000 / scale)
+        canvas.mouseUp(with: mouse(.leftMouseUp, center))
+        #expect(!canvas.isZoomed)
+    }
+
+    @Test func trackpadScrollPansInsteadOfNavigatingWhenZoomed() {
+        var moves = 0
+        canvas.onNavigate = { _ in moves += 1 }
+        canvas.setZoom(1)
+        let before = canvas.imageLayer.frame
+        let cg = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 80, wheel2: 0, wheel3: 0)!
+        cg.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+        let event = NSEvent(cgEvent: cg)!
+        #expect(event.hasPreciseScrollingDeltas)
+        canvas.scrollWheel(with: event)
+        #expect(moves == 0)
+        #expect(canvas.imageLayer.frame != before)
+        #expect(canvas.isZoomed)
+    }
+
+    @Test func clampedOriginCentersSmallAxesAndAvoidsGaps() {
+        let bounds = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        let wide = CGSize(width: 3000, height: 600)
+        #expect(CanvasGeometry.clampedOrigin(CGPoint(x: 50, y: -400), size: wide, bounds: bounds) == CGPoint(x: 0, y: 100))
+        #expect(CanvasGeometry.clampedOrigin(CGPoint(x: -5000, y: 0), size: wide, bounds: bounds).x == -2000)
+        let anchored = CanvasGeometry.anchoredOrigin(
+            oldRect: CGRect(x: 0, y: 0, width: 100, height: 100), newSize: CGSize(width: 200, height: 200),
+            anchor: CGPoint(x: 25, y: 75))
+        #expect(anchored == CGPoint(x: -25, y: -75))
+    }
 }

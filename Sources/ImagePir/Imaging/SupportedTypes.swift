@@ -23,9 +23,17 @@ enum SupportedTypes {
     }
 
     static func isSupported(_ url: URL) -> Bool {
-        let type = (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType
-            ?? UTType(filenameExtension: url.pathExtension)
-        guard let type else { return false }
+        guard let type = contentType(of: url) else { return false }
         return isSupported(type)
+    }
+
+    /// Camera RAW files (CR3, NEF, ARW, DNG…).
+    static func isRaw(_ url: URL) -> Bool {
+        contentType(of: url)?.conforms(to: .rawImage) ?? false
+    }
+
+    private static func contentType(of url: URL) -> UTType? {
+        (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType
+            ?? UTType(filenameExtension: url.pathExtension)
     }
 }

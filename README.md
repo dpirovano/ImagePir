@@ -48,7 +48,10 @@ Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found
 | Tieni premuto e rotellina | cambia lo zoom (dalla foto adattata fino all'800%) |
 | Rilascia | torna ad adatta allo schermo |
 | Rotellina | foto successiva / precedente |
-| Mouse al bordo superiore | mostra la striscia di miniature (clic per aprire, rotellina per scorrerla) |
+| Pinch sul trackpad | zoom libero attorno alle dita; lo zoom resta finché non lo cambi (sotto la foto adattata torna ad adatta allo schermo) |
+| Due dita da zoomato | sposta l'immagine |
+| Mouse al bordo superiore | mostra la striscia di miniature con il nome di ogni file (clic per aprire, rotellina per scorrerla) |
+| Mouse al bordo inferiore | mostra la barra in basso: Reset zoom, Adatta, 100%, 200%, zoom attuale e la casella "Apri RAW con JPG gemello" (se tolta, scorrendo la cartella i RAW con un JPG o HEIC dello stesso nome vengono saltati) |
 | Mouse al bordo destro | mostra il pannello EXIF (file, immagine, scatto, posizione, IPTC, tutti i tag) |
 
 ## Tasti
@@ -61,5 +64,6 @@ Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found
 | F | mostra / nasconde le informazioni in alto a sinistra |
 | T | tiene fissa / libera la striscia di miniature |
 | I | tiene fisso / libera il pannello EXIF a destra |
+| B | tiene fissa / libera la barra in basso |
 | ⌘O | apri |
 | Esc, ⌘Q | esci |

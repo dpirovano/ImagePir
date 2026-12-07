@@ -116,6 +116,7 @@ Flusso: `AppDelegate` riceve l'URL → `FolderModel` scansiona la cartella e pos
 | M5 Pannello EXIF ✅ | Pannello a scomparsa con tutte le sezioni | |
 | M6 Formati e prestazioni ✅ | RAW con `CIRAWFilter`, precarico, cache, misure con `os_signpost` | Target del §6 rispettati |
 | M7 Rifinitura ✅ | Icona, tipi di documento per "Apri con", gestione errori (file corrotti, cartella vuota, file cancellato) | `.app` pronta da usare ogni giorno |
+| M8 Zoom e barra ✅ | Pinch to zoom e pan a due dita, barra inferiore (preset di zoom, filtro RAW gemelli), nomi sotto le miniature | |
 
 ### Misure dopo M6 (MacBook, file letti dal disco foto, cache calda)
 

@@ -5,8 +5,9 @@ import QuartzCore
 /// Clicking a thumbnail selects that image; the wheel scrolls the strip.
 @MainActor
 final class ThumbnailStripView: NSView, NSCollectionViewDataSource {
-    nonisolated static let height: CGFloat = 112
-    nonisolated static let cellSize = CGSize(width: 128, height: 96)
+    nonisolated static let height: CGFloat = 132
+    /// A 128×96 thumbnail with the file name below it.
+    nonisolated static let cellSize = CGSize(width: 128, height: 114)
 
     private let scrollView = HorizontalWheelScrollView()
     private let collectionView = PassiveCollectionView()
@@ -134,6 +135,7 @@ final class ThumbnailItem: NSCollectionViewItem {
         self.index = index
         self.isCurrent = isCurrent
         cell.toolTip = url.lastPathComponent
+        cell.name = url.lastPathComponent
         request?.cancel()
         if let cached = ThumbnailProvider.shared.cached(url) {
             cell.image = cached
@@ -159,7 +161,11 @@ final class ThumbnailItem: NSCollectionViewItem {
 
 @MainActor
 final class ThumbnailCellView: NSView {
+    static let labelHeight: CGFloat = 16
+
+    private let boxLayer = CALayer()
     private let imageLayer = CALayer()
+    let nameField = NSTextField(labelWithString: "")  // internal for tests
     var onClick: (() -> Void)?
 
     var image: CGImage? {
@@ -169,29 +175,48 @@ final class ThumbnailCellView: NSView {
         }
     }
 
+    var name: String {
+        get { nameField.stringValue }
+        set { nameField.stringValue = newValue }
+    }
+
     var isBroken = false {
-        didSet { layer?.backgroundColor = NSColor(white: isBroken ? 0.25 : 0.12, alpha: 1).cgColor }
+        didSet { boxLayer.backgroundColor = NSColor(white: isBroken ? 0.25 : 0.12, alpha: 1).cgColor }
     }
 
     var isCurrent = false {
         didSet {
-            layer?.borderWidth = isCurrent ? 2 : 0
-            alphaValue = isCurrent ? 1 : 0.8
+            boxLayer.borderWidth = isCurrent ? 2 : 0
+            boxLayer.opacity = isCurrent ? 1 : 0.8
+            nameField.textColor = NSColor(white: 1, alpha: isCurrent ? 1 : 0.6)
         }
     }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layer?.cornerRadius = 4
-        layer?.masksToBounds = true
-        layer?.backgroundColor = NSColor(white: 0.12, alpha: 1).cgColor
-        layer?.borderColor = NSColor.white.cgColor
+        let noAnimations: [String: any CAAction] = [
+            "contents": NSNull(), "bounds": NSNull(), "position": NSNull(),
+            "borderWidth": NSNull(), "opacity": NSNull(),
+        ]
+        boxLayer.cornerRadius = 4
+        boxLayer.masksToBounds = true
+        boxLayer.backgroundColor = NSColor(white: 0.12, alpha: 1).cgColor
+        boxLayer.borderColor = NSColor.white.cgColor
+        boxLayer.opacity = 0.8
+        boxLayer.actions = noAnimations
         imageLayer.contentsGravity = .resizeAspect
         imageLayer.minificationFilter = .trilinear
-        imageLayer.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull()]
-        layer?.addSublayer(imageLayer)
-        alphaValue = 0.8
+        imageLayer.actions = noAnimations
+        boxLayer.addSublayer(imageLayer)
+        layer?.addSublayer(boxLayer)
+
+        nameField.font = .systemFont(ofSize: 10)
+        nameField.textColor = NSColor(white: 1, alpha: 0.6)
+        nameField.alignment = .center
+        nameField.lineBreakMode = .byTruncatingMiddle // keeps the extension visible
+        nameField.cell?.truncatesLastVisibleLine = true
+        addSubview(nameField)
     }
 
     @available(*, unavailable)
@@ -199,12 +224,17 @@ final class ThumbnailCellView: NSView {
 
     override func layout() {
         super.layout()
-        imageLayer.frame = bounds.insetBy(dx: 3, dy: 3)
+        let label = Self.labelHeight
+        boxLayer.frame = CGRect(x: 0, y: label, width: bounds.width, height: max(bounds.height - label, 0))
+        imageLayer.frame = boxLayer.bounds.insetBy(dx: 3, dy: 3)
+        nameField.frame = CGRect(x: 2, y: 0, width: bounds.width - 4, height: label - 2)
     }
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
-        imageLayer.contentsScale = window?.backingScaleFactor ?? 2
+        let scale = window?.backingScaleFactor ?? 2
+        boxLayer.contentsScale = scale
+        imageLayer.contentsScale = scale
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
