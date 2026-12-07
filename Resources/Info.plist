@@ -3,7 +3,25 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>it</string>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>it</string>
+		<string>fr</string>
+		<string>de</string>
+		<string>es</string>
+		<string>pt-PT</string>
+		<string>nl</string>
+		<string>pl</string>
+		<string>sv</string>
+		<string>da</string>
+		<string>nb</string>
+		<string>fi</string>
+		<string>cs</string>
+		<string>el</string>
+		<string>uk</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>ImagePir</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +33,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.1</string>
+	<string>1.0.2</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -31,20 +49,20 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.</string>
+	<string>ImagePir reads the other photos in the folder you open, to browse them and show their thumbnails.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.</string>
+	<string>ImagePir reads the other photos in the folder you open, to browse them and show their thumbnails.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.</string>
+	<string>ImagePir reads the other photos in the folder you open, to browse them and show their thumbnails.</string>
 	<key>NSRemovableVolumesUsageDescription</key>
-	<string>ImagePir legge le foto delle schede di memoria e dei dischi esterni che apri.</string>
+	<string>ImagePir reads photos from the memory cards and external drives you open.</string>
 	<key>NSNetworkVolumesUsageDescription</key>
-	<string>ImagePir legge le foto dei dischi di rete che apri.</string>
+	<string>ImagePir reads photos from the network drives you open.</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Immagine</string>
+			<string>Image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -56,7 +74,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Cartella</string>
+			<string>Folder</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>

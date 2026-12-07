@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (nl). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir leest de andere foto’s in de map die je opent, om erdoor te bladeren en miniaturen te tonen.";
+"NSDocumentsFolderUsageDescription" = "ImagePir leest de andere foto’s in de map die je opent, om erdoor te bladeren en miniaturen te tonen.";
+"NSDownloadsFolderUsageDescription" = "ImagePir leest de andere foto’s in de map die je opent, om erdoor te bladeren en miniaturen te tonen.";
+"NSRemovableVolumesUsageDescription" = "ImagePir leest foto’s van geheugenkaarten en externe schijven die je opent.";
+"NSNetworkVolumesUsageDescription" = "ImagePir leest foto’s van netwerkschijven die je opent.";
+"Image" = "Afbeelding";
+"Folder" = "Map";

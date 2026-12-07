@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (it). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.";
+"NSDocumentsFolderUsageDescription" = "ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.";
+"NSDownloadsFolderUsageDescription" = "ImagePir legge le altre foto della cartella che apri, per scorrerle e mostrarne le miniature.";
+"NSRemovableVolumesUsageDescription" = "ImagePir legge le foto delle schede di memoria e dei dischi esterni che apri.";
+"NSNetworkVolumesUsageDescription" = "ImagePir legge le foto dei dischi di rete che apri.";
+"Image" = "Immagine";
+"Folder" = "Cartella";

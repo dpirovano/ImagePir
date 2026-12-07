@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (fi). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir lukee avaamasi kansion muut kuvat, jotta voit selata niitä ja nähdä pienoiskuvat.";
+"NSDocumentsFolderUsageDescription" = "ImagePir lukee avaamasi kansion muut kuvat, jotta voit selata niitä ja nähdä pienoiskuvat.";
+"NSDownloadsFolderUsageDescription" = "ImagePir lukee avaamasi kansion muut kuvat, jotta voit selata niitä ja nähdä pienoiskuvat.";
+"NSRemovableVolumesUsageDescription" = "ImagePir lukee kuvia avaamiltasi muistikorteilta ja ulkoisilta levyiltä.";
+"NSNetworkVolumesUsageDescription" = "ImagePir lukee kuvia avaamiltasi verkkolevyiltä.";
+"Image" = "Kuva";
+"Folder" = "Kansio";

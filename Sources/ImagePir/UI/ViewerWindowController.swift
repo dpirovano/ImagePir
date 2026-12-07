@@ -182,7 +182,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         window?.title = model.folder.lastPathComponent
         overlay.update(metadata: nil, index: 0, count: 0)
         panel.sections = []
-        canvas.showMessage("Nessuna immagine in “\(model.folder.lastPathComponent)”")
+        canvas.showMessage(loc("No images in “\(model.folder.lastPathComponent)”"))
     }
 
     /// Files were added, removed or renamed in the folder: list it again, keep the current
@@ -263,7 +263,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         overlay.update(metadata: entry.overlay, index: folder.index, count: folder.files.count)
         panel.sections = entry.sections
         guard let image = entry.image else {
-            canvas.showMessage("Impossibile aprire “\(url.lastPathComponent)”")
+            canvas.showMessage(loc("Unable to open “\(url.lastPathComponent)”"))
             return
         }
         displayed = (url, image)

@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (el). */
+
+"NSDesktopFolderUsageDescription" = "Το ImagePir διαβάζει τις υπόλοιπες φωτογραφίες του φακέλου που ανοίγετε, για να τις περιηγηθείτε και να δείτε τις μικρογραφίες τους.";
+"NSDocumentsFolderUsageDescription" = "Το ImagePir διαβάζει τις υπόλοιπες φωτογραφίες του φακέλου που ανοίγετε, για να τις περιηγηθείτε και να δείτε τις μικρογραφίες τους.";
+"NSDownloadsFolderUsageDescription" = "Το ImagePir διαβάζει τις υπόλοιπες φωτογραφίες του φακέλου που ανοίγετε, για να τις περιηγηθείτε και να δείτε τις μικρογραφίες τους.";
+"NSRemovableVolumesUsageDescription" = "Το ImagePir διαβάζει φωτογραφίες από τις κάρτες μνήμης και τους εξωτερικούς δίσκους που ανοίγετε.";
+"NSNetworkVolumesUsageDescription" = "Το ImagePir διαβάζει φωτογραφίες από τους δίσκους δικτύου που ανοίγετε.";
+"Image" = "Εικόνα";
+"Folder" = "Φάκελος";

@@ -44,34 +44,34 @@ import Testing
 
     @Test func readableSectionsComeFirstInOrder() {
         let titles = sections().filter { !$0.isRaw }.map(\.title)
-        #expect(titles == ["File", "Immagine", "Scatto", "Posizione"]) // no IPTC data: section left out
+        #expect(titles == ["File", "Image", "Capture", "Location"]) // no IPTC data: section left out
     }
 
     @Test func fileAndImageRows() {
-        #expect(value("File", "Cartella") == "/Foto/2026")
-        #expect(value("File", "Dimensione") == "24,3 MB (24.300.000 byte)")
-        #expect(value("File", "Creato") == nil)
-        #expect(value("Immagine", "Pixel") == "6048 × 4024 (24,3 MP)")
-        #expect(value("Immagine", "Profilo colore") == "Adobe RGB (1998)")
-        #expect(value("Immagine", "Orientamento") == "Normale")
+        #expect(value("File", "Folder") == "/Foto/2026")
+        #expect(value("File", "Size") == "24,3 MB (24.300.000 byte)")
+        #expect(value("File", "Created") == nil)
+        #expect(value("Image", "Pixels") == "6048 × 4024 (24,3 MP)")
+        #expect(value("Image", "Color profile") == "Adobe RGB (1998)")
+        #expect(value("Image", "Orientation") == "Normal")
     }
 
     @Test func shootingRows() {
-        #expect(value("Scatto", "Compensazione") == "−0,7 EV")
-        #expect(value("Scatto", "Programma") == "Priorità diaframma")
-        #expect(value("Scatto", "Esposimetro") == "Matrice")
-        #expect(value("Scatto", "Flash") == "Non scattato")
-        #expect(value("Scatto", "Tempo") == "1/250 s")
+        #expect(value("Capture", "Exposure compensation") == "−0,7 EV")
+        #expect(value("Capture", "Exposure program") == "Aperture priority")
+        #expect(value("Capture", "Metering") == "Matrix")
+        #expect(value("Capture", "Flash") == "Did not fire")
+        #expect(value("Capture", "Shutter speed") == "1/250 s")
     }
 
     @Test func positionRows() {
-        #expect(value("Posizione", "Latitudine") == "45,46420° N")
-        #expect(value("Posizione", "Altitudine") == "122 m")
+        #expect(value("Location", "Latitude") == "45,46420° N")
+        #expect(value("Location", "Altitude") == "122 m")
     }
 
     @Test func rawSectionsListEveryDictionary() {
         let raw = sections().filter(\.isRaw)
-        #expect(raw.map(\.title) == ["Generale", "Exif", "GPS", "TIFF"])
+        #expect(raw.map(\.title) == ["General", "Exif", "GPS", "TIFF"])
         let exif = raw.first { $0.title == "Exif" }
         #expect(exif?.rows.first { $0.label == "ISOSpeedRatings" }?.value == "200")
     }

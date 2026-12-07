@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (uk). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir читає інші фото з папки, яку ви відкриваєте, щоб гортати їх і показувати мініатюри.";
+"NSDocumentsFolderUsageDescription" = "ImagePir читає інші фото з папки, яку ви відкриваєте, щоб гортати їх і показувати мініатюри.";
+"NSDownloadsFolderUsageDescription" = "ImagePir читає інші фото з папки, яку ви відкриваєте, щоб гортати їх і показувати мініатюри.";
+"NSRemovableVolumesUsageDescription" = "ImagePir читає фото з карток пам’яті та зовнішніх дисків, які ви відкриваєте.";
+"NSNetworkVolumesUsageDescription" = "ImagePir читає фото з мережевих дисків, які ви відкриваєте.";
+"Image" = "Зображення";
+"Folder" = "Папка";

@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (nb). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir leser de andre bildene i mappen du åpner, for å bla gjennom dem og vise miniatyrer.";
+"NSDocumentsFolderUsageDescription" = "ImagePir leser de andre bildene i mappen du åpner, for å bla gjennom dem og vise miniatyrer.";
+"NSDownloadsFolderUsageDescription" = "ImagePir leser de andre bildene i mappen du åpner, for å bla gjennom dem og vise miniatyrer.";
+"NSRemovableVolumesUsageDescription" = "ImagePir leser bilder fra minnekort og eksterne disker du åpner.";
+"NSNetworkVolumesUsageDescription" = "ImagePir leser bilder fra nettverksdisker du åpner.";
+"Image" = "Bilde";
+"Folder" = "Mappe";

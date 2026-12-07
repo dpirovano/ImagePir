@@ -32,7 +32,7 @@ struct ExifPanelView: View {
                         }
                         .padding(.top, 8)
                     } label: {
-                        Text("TUTTI I TAG (\(raw.reduce(0) { $0 + $1.rows.count }))")
+                        Text("ALL TAGS (\(raw.reduce(0) { $0 + $1.rows.count }))")
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.5))
                             .tracking(0.6)

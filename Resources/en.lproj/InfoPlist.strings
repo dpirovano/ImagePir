@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (en). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir reads the other photos in the folder you open, to browse them and show their thumbnails.";
+"NSDocumentsFolderUsageDescription" = "ImagePir reads the other photos in the folder you open, to browse them and show their thumbnails.";
+"NSDownloadsFolderUsageDescription" = "ImagePir reads the other photos in the folder you open, to browse them and show their thumbnails.";
+"NSRemovableVolumesUsageDescription" = "ImagePir reads photos from the memory cards and external drives you open.";
+"NSNetworkVolumesUsageDescription" = "ImagePir reads photos from the network drives you open.";
+"Image" = "Image";
+"Folder" = "Folder";

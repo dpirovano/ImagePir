@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (cs). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir čte ostatní fotky ve složce, kterou otevřete, aby je šlo procházet a zobrazit jejich náhledy.";
+"NSDocumentsFolderUsageDescription" = "ImagePir čte ostatní fotky ve složce, kterou otevřete, aby je šlo procházet a zobrazit jejich náhledy.";
+"NSDownloadsFolderUsageDescription" = "ImagePir čte ostatní fotky ve složce, kterou otevřete, aby je šlo procházet a zobrazit jejich náhledy.";
+"NSRemovableVolumesUsageDescription" = "ImagePir čte fotky z paměťových karet a externích disků, které otevřete.";
+"NSNetworkVolumesUsageDescription" = "ImagePir čte fotky ze síťových disků, které otevřete.";
+"Image" = "Obrázek";
+"Folder" = "Složka";

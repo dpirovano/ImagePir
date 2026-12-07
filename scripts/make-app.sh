@@ -20,6 +20,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/ImagePir" "$APP/Contents/MacOS/ImagePir"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 [[ -f "$ROOT/Resources/AppIcon.icns" ]] && cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/"
+# Translations: macOS picks the system language, English when it isn't available.
+cp -R "$ROOT"/Resources/*.lproj "$APP/Contents/Resources/"
 
 xattr -cr "$APP"
 codesign --force --sign - "$APP" >/dev/null

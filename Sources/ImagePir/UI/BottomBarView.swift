@@ -13,7 +13,7 @@ final class BottomBarModel {
     @ObservationIgnored var onOpensRawTwinsChange: ((Bool) -> Void)?
 
     var zoomText: String {
-        guard let zoom else { return "Adatta" }
+        guard let zoom else { return loc("Fit") }
         return "\(Int((zoom * 100).rounded()))%"
     }
 }
@@ -31,13 +31,13 @@ struct BottomBarView: View {
             } label: {
                 Label("Reset zoom", systemImage: "arrow.counterclockwise")
             }
-            .help("Torna ad adatta allo schermo")
+            .help("Back to fit to screen")
 
             Divider().frame(height: 18)
 
-            ZoomButton(title: "Adatta", isOn: model.zoom == nil) { model.onZoom?(nil) }
-            ZoomButton(title: "100%", isOn: model.zoom == 1) { model.onZoom?(1) }
-            ZoomButton(title: "200%", isOn: model.zoom == 2) { model.onZoom?(2) }
+            ZoomButton(title: Text("Fit"), isOn: model.zoom == nil) { model.onZoom?(nil) }
+            ZoomButton(title: Text(verbatim: "100%"), isOn: model.zoom == 1) { model.onZoom?(1) }
+            ZoomButton(title: Text(verbatim: "200%"), isOn: model.zoom == 2) { model.onZoom?(2) }
 
             Text(model.zoomText)
                 .font(.system(size: 12).monospacedDigit())
@@ -47,14 +47,14 @@ struct BottomBarView: View {
 
             Spacer(minLength: 16)
 
-            Toggle("Apri RAW con JPG gemello", isOn: Binding(
+            Toggle("Open RAW with JPEG twin", isOn: Binding(
                 get: { model.opensRawTwins },
                 set: { value in
                     model.opensRawTwins = value
                     model.onOpensRawTwinsChange?(value)
                 }))
                 .toggleStyle(.checkbox)
-                .help("Se disattivato, scorrendo la cartella i RAW con un JPG o HEIC dello stesso nome vengono saltati")
+                .help("When off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name")
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
@@ -72,12 +72,12 @@ struct BottomBarView: View {
 }
 
 private struct ZoomButton: View {
-    let title: String
+    let title: Text
     let isOn: Bool
     let action: () -> Void
 
     var body: some View {
-        Button(title, action: action)
+        Button(action: action) { title }
             .tint(isOn ? .accentColor : nil)
             .buttonStyle(.bordered)
     }

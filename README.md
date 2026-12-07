@@ -67,3 +67,13 @@ Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found
 | B | tiene fissa / libera la barra in basso |
 | ⌘O | apri |
 | Esc, ⌘Q | esci |
+
+## Lingue
+
+ImagePir usa la lingua di macOS (Impostazioni di Sistema › Generali › Lingua e zona, anche per singola app) e, se non è tra quelle disponibili, l'inglese. Lingue incluse: inglese, italiano, francese, tedesco, spagnolo, portoghese, olandese, polacco, svedese, danese, norvegese, finlandese, ceco, greco, ucraino.
+
+Le traduzioni sono in `Resources/<lingua>.lproj/` (`Localizable.strings` per l'interfaccia, `InfoPlist.strings` per i testi dei permessi); le chiavi sono il testo inglese. Per provare un'altra lingua senza cambiare quella del sistema:
+
+```bash
+open -n build/ImagePir.app --args -AppleLanguages '(de)'
+```

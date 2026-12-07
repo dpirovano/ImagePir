@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.image, .folder]
-        panel.message = "Scegli una foto o una cartella"
+        panel.message = loc("Choose a photo or a folder")
         NSApp.activate()
         if panel.runModal() == .OK, let url = panel.url {
             viewer.open(url)
@@ -70,18 +70,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
 
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Informazioni su ImagePir",
+        appMenu.addItem(withTitle: loc("About ImagePir"),
                         action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Nascondi ImagePir", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: loc("Hide ImagePir"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Esci da ImagePir", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: loc("Quit ImagePir"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         main.addItem(submenu: appMenu, title: "ImagePir")
 
-        let fileMenu = NSMenu(title: "File")
-        fileMenu.addItem(withTitle: "Apri…", action: #selector(openDocument(_:)), keyEquivalent: "o")
-        fileMenu.addItem(withTitle: "Chiudi", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        main.addItem(submenu: fileMenu, title: "File")
+        let fileMenu = NSMenu(title: loc("File"))
+        fileMenu.addItem(withTitle: loc("Open…"), action: #selector(openDocument(_:)), keyEquivalent: "o")
+        fileMenu.addItem(withTitle: loc("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        main.addItem(submenu: fileMenu, title: loc("File"))
 
         return main
     }

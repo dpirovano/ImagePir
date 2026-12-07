@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (pl). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir odczytuje pozostałe zdjęcia z otwartego folderu, aby je przeglądać i wyświetlać miniatury.";
+"NSDocumentsFolderUsageDescription" = "ImagePir odczytuje pozostałe zdjęcia z otwartego folderu, aby je przeglądać i wyświetlać miniatury.";
+"NSDownloadsFolderUsageDescription" = "ImagePir odczytuje pozostałe zdjęcia z otwartego folderu, aby je przeglądać i wyświetlać miniatury.";
+"NSRemovableVolumesUsageDescription" = "ImagePir odczytuje zdjęcia z otwieranych kart pamięci i dysków zewnętrznych.";
+"NSNetworkVolumesUsageDescription" = "ImagePir odczytuje zdjęcia z otwieranych dysków sieciowych.";
+"Image" = "Obraz";
+"Folder" = "Folder";

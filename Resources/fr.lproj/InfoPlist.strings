@@ -1,0 +1,9 @@
+/* ImagePir: Info.plist texts (fr). */
+
+"NSDesktopFolderUsageDescription" = "ImagePir lit les autres photos du dossier que vous ouvrez, pour les parcourir et afficher leurs vignettes.";
+"NSDocumentsFolderUsageDescription" = "ImagePir lit les autres photos du dossier que vous ouvrez, pour les parcourir et afficher leurs vignettes.";
+"NSDownloadsFolderUsageDescription" = "ImagePir lit les autres photos du dossier que vous ouvrez, pour les parcourir et afficher leurs vignettes.";
+"NSRemovableVolumesUsageDescription" = "ImagePir lit les photos des cartes mémoire et des disques externes que vous ouvrez.";
+"NSNetworkVolumesUsageDescription" = "ImagePir lit les photos des disques réseau que vous ouvrez.";
+"Image" = "Image";
+"Folder" = "Dossier";

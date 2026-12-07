@@ -75,74 +75,74 @@ enum MetadataSections {
             if !present.isEmpty { sections.append(MetadataSection(title: title, rows: present)) }
         }
 
-        add("File", [
-            ("Nome", url.lastPathComponent),
-            ("Cartella", url.deletingLastPathComponent().path),
-            ("Dimensione", file.size.map { size in
+        add(loc("File"), [
+            (loc("Name"), url.lastPathComponent),
+            (loc("Folder"), url.deletingLastPathComponent().path),
+            (loc("Size"), file.size.map { size in
                 "\(PhotoMetadata.formatFileSize(size, locale: locale)) (\(size.formatted(IntegerFormatStyle<Int64>(locale: locale))) byte)"
             }),
-            ("Tipo", file.typeDescription),
-            ("Creato", date(file.created)),
-            ("Modificato", date(file.modified)),
+            (loc("Kind"), file.typeDescription),
+            (loc("Created"), date(file.created)),
+            (loc("Modified"), date(file.modified)),
         ])
 
-        add("Immagine", [
-            ("Pixel", photo.pixelSize.map { size in
+        add(loc("Image"), [
+            (loc("Pixels"), photo.pixelSize.map { size in
                 let megapixels = Double(size.width * size.height / 1_000_000)
                     .formatted(.number.precision(.fractionLength(1)).locale(locale))
                 return "\(Int(size.width)) × \(Int(size.height)) (\(megapixels) MP)"
             }),
-            ("Profondità", int(properties[kCGImagePropertyDepth]).map { "\($0) bit per canale" }),
-            ("Modello colore", properties[kCGImagePropertyColorModel] as? String),
-            ("Profilo colore", properties[kCGImagePropertyProfileName] as? String),
-            ("Orientamento", int(properties[kCGImagePropertyOrientation]).flatMap(orientationName)),
-            ("Risoluzione", double(properties[kCGImagePropertyDPIWidth]).map { "\(Int($0.rounded())) dpi" }),
-            ("Software", text(tiff[kCGImagePropertyTIFFSoftware])),
+            (loc("Depth"), int(properties[kCGImagePropertyDepth]).map { loc("\($0) bits per channel") }),
+            (loc("Color model"), properties[kCGImagePropertyColorModel] as? String),
+            (loc("Color profile"), properties[kCGImagePropertyProfileName] as? String),
+            (loc("Orientation"), int(properties[kCGImagePropertyOrientation]).flatMap(orientationName)),
+            (loc("Resolution"), double(properties[kCGImagePropertyDPIWidth]).map { "\(Int($0.rounded())) dpi" }),
+            (loc("Software"), text(tiff[kCGImagePropertyTIFFSoftware])),
         ])
 
-        add("Scatto", [
-            ("Data e ora", photo.dateTaken.flatMap { PhotoMetadata.formatDate($0, locale: locale, timeZone: timeZone) }),
-            ("Fotocamera", photo.camera),
-            ("Obiettivo", photo.lens),
-            ("Lunghezza focale", photo.focalLength.map { PhotoMetadata.formatFocalLength($0, locale: locale) }),
-            ("Focale equiv. 35 mm", int(exif[kCGImagePropertyExifFocalLenIn35mmFilm]).flatMap { $0 > 0 ? "\($0) mm" : nil }),
-            ("Diaframma", photo.aperture.map(PhotoMetadata.formatAperture)),
-            ("Tempo", photo.exposureTime.map { PhotoMetadata.formatExposure($0, locale: locale) }),
+        add(loc("Capture"), [
+            (loc("Date and time"), photo.dateTaken.flatMap { PhotoMetadata.formatDate($0, locale: locale, timeZone: timeZone) }),
+            (loc("Camera"), photo.camera),
+            (loc("Lens"), photo.lens),
+            (loc("Focal length"), photo.focalLength.map { PhotoMetadata.formatFocalLength($0, locale: locale) }),
+            (loc("35 mm equivalent focal length"), int(exif[kCGImagePropertyExifFocalLenIn35mmFilm]).flatMap { $0 > 0 ? "\($0) mm" : nil }),
+            (loc("Aperture"), photo.aperture.map(PhotoMetadata.formatAperture)),
+            (loc("Shutter speed"), photo.exposureTime.map { PhotoMetadata.formatExposure($0, locale: locale) }),
             ("ISO", photo.iso.map(String.init)),
-            ("Compensazione", double(exif[kCGImagePropertyExifExposureBiasValue]).map { exposureBias($0, locale: locale) }),
-            ("Programma", int(exif[kCGImagePropertyExifExposureProgram]).flatMap(exposureProgramName)),
-            ("Esposimetro", int(exif[kCGImagePropertyExifMeteringMode]).flatMap(meteringModeName)),
-            ("Flash", int(exif[kCGImagePropertyExifFlash]).map { $0 & 1 == 1 ? "Scattato" : "Non scattato" }),
-            ("Bilanciamento bianco", int(exif[kCGImagePropertyExifWhiteBalance]).map { $0 == 0 ? "Automatico" : "Manuale" }),
-            ("Matricola corpo", text(exif[kCGImagePropertyExifBodySerialNumber]) ?? text(aux[kCGImagePropertyExifAuxSerialNumber])),
-            ("Matricola obiettivo", text(exif[kCGImagePropertyExifLensSerialNumber]) ?? text(aux[kCGImagePropertyExifAuxLensSerialNumber])),
-            ("Autore", text(tiff[kCGImagePropertyTIFFArtist])),
-            ("Copyright", text(tiff[kCGImagePropertyTIFFCopyright])),
+            (loc("Exposure compensation"), double(exif[kCGImagePropertyExifExposureBiasValue]).map { exposureBias($0, locale: locale) }),
+            (loc("Exposure program"), int(exif[kCGImagePropertyExifExposureProgram]).flatMap(exposureProgramName)),
+            (loc("Metering"), int(exif[kCGImagePropertyExifMeteringMode]).flatMap(meteringModeName)),
+            (loc("Flash"), int(exif[kCGImagePropertyExifFlash]).map { $0 & 1 == 1 ? loc("Fired") : loc("Did not fire") }),
+            (loc("White balance"), int(exif[kCGImagePropertyExifWhiteBalance]).map { $0 == 0 ? loc("Auto") : loc("Manual") }),
+            (loc("Body serial number"), text(exif[kCGImagePropertyExifBodySerialNumber]) ?? text(aux[kCGImagePropertyExifAuxSerialNumber])),
+            (loc("Lens serial number"), text(exif[kCGImagePropertyExifLensSerialNumber]) ?? text(aux[kCGImagePropertyExifAuxLensSerialNumber])),
+            (loc("Author"), text(tiff[kCGImagePropertyTIFFArtist])),
+            (loc("Copyright"), text(tiff[kCGImagePropertyTIFFCopyright])),
         ])
 
-        add("Posizione", [
-            ("Latitudine", coordinate(gps[kCGImagePropertyGPSLatitude], ref: gps[kCGImagePropertyGPSLatitudeRef], locale: locale)),
-            ("Longitudine", coordinate(gps[kCGImagePropertyGPSLongitude], ref: gps[kCGImagePropertyGPSLongitudeRef], locale: locale)),
-            ("Altitudine", double(gps[kCGImagePropertyGPSAltitude]).map { altitude in
+        add(loc("Location"), [
+            (loc("Latitude"), coordinate(gps[kCGImagePropertyGPSLatitude], ref: gps[kCGImagePropertyGPSLatitudeRef], locale: locale)),
+            (loc("Longitude"), coordinate(gps[kCGImagePropertyGPSLongitude], ref: gps[kCGImagePropertyGPSLongitudeRef], locale: locale)),
+            (loc("Altitude"), double(gps[kCGImagePropertyGPSAltitude]).map { altitude in
                 let below = int(gps[kCGImagePropertyGPSAltitudeRef]) == 1
                 return "\((below ? -altitude : altitude).formatted(.number.precision(.fractionLength(0)).locale(locale))) m"
             }),
         ])
 
         add("IPTC", [
-            ("Titolo", text(iptc[kCGImagePropertyIPTCObjectName])),
-            ("Didascalia", text(iptc[kCGImagePropertyIPTCCaptionAbstract])),
-            ("Parole chiave", list(iptc[kCGImagePropertyIPTCKeywords])),
-            ("Autore", list(iptc[kCGImagePropertyIPTCByline])),
-            ("Città", text(iptc[kCGImagePropertyIPTCCity])),
-            ("Paese", text(iptc[kCGImagePropertyIPTCCountryPrimaryLocationName])),
-            ("Copyright", text(iptc[kCGImagePropertyIPTCCopyrightNotice])),
+            (loc("Title"), text(iptc[kCGImagePropertyIPTCObjectName])),
+            (loc("Caption"), text(iptc[kCGImagePropertyIPTCCaptionAbstract])),
+            (loc("Keywords"), list(iptc[kCGImagePropertyIPTCKeywords])),
+            (loc("Author"), list(iptc[kCGImagePropertyIPTCByline])),
+            (loc("City"), text(iptc[kCGImagePropertyIPTCCity])),
+            (loc("Country"), text(iptc[kCGImagePropertyIPTCCountryPrimaryLocationName])),
+            (loc("Copyright"), text(iptc[kCGImagePropertyIPTCCopyrightNotice])),
         ])
 
         return sections + rawSections(properties)
     }
 
-    /// Every tag as stored: top-level values under "Generale", then one section per dictionary.
+    /// Every tag as stored: top-level values under "General", then one section per dictionary.
     static func rawSections(_ properties: [CFString: Any]) -> [MetadataSection] {
         var general: [MetadataRow] = []
         var groups: [MetadataSection] = []
@@ -157,7 +157,7 @@ enum MetadataSections {
                 general.append(MetadataRow(label: name, value: describe(value)))
             }
         }
-        let head = general.isEmpty ? [] : [MetadataSection(title: "Generale", rows: general, isRaw: true)]
+        let head = general.isEmpty ? [] : [MetadataSection(title: loc("General"), rows: general, isRaw: true)]
         return head + groups
     }
 
@@ -213,40 +213,40 @@ enum MetadataSections {
 
     static func orientationName(_ value: Int) -> String? {
         switch value {
-        case 1: "Normale"
-        case 2: "Specchiata in orizzontale"
-        case 3: "Ruotata di 180°"
-        case 4: "Specchiata in verticale"
-        case 5: "Specchiata e ruotata di 90° antiorari"
-        case 6: "Ruotata di 90° orari"
-        case 7: "Specchiata e ruotata di 90° orari"
-        case 8: "Ruotata di 90° antiorari"
+        case 1: loc("Normal")
+        case 2: loc("Flipped horizontally")
+        case 3: loc("Rotated 180°")
+        case 4: loc("Flipped vertically")
+        case 5: loc("Flipped and rotated 90° counterclockwise")
+        case 6: loc("Rotated 90° clockwise")
+        case 7: loc("Flipped and rotated 90° clockwise")
+        case 8: loc("Rotated 90° counterclockwise")
         default: nil
         }
     }
 
     static func exposureProgramName(_ value: Int) -> String? {
         switch value {
-        case 1: "Manuale"
-        case 2: "Programma"
-        case 3: "Priorità diaframma"
-        case 4: "Priorità tempi"
-        case 5: "Creativo"
-        case 6: "Azione"
-        case 7: "Ritratto"
-        case 8: "Paesaggio"
+        case 1: loc("Manual")
+        case 2: loc("Program")
+        case 3: loc("Aperture priority")
+        case 4: loc("Shutter priority")
+        case 5: loc("Creative")
+        case 6: loc("Action")
+        case 7: loc("Portrait")
+        case 8: loc("Landscape")
         default: nil
         }
     }
 
     static func meteringModeName(_ value: Int) -> String? {
         switch value {
-        case 1: "Media"
-        case 2: "Media ponderata al centro"
-        case 3: "Spot"
-        case 4: "Multi-spot"
-        case 5: "Matrice"
-        case 6: "Parziale"
+        case 1: loc("Average")
+        case 2: loc("Center-weighted average")
+        case 3: loc("Spot")
+        case 4: loc("Multi-spot")
+        case 5: loc("Matrix")
+        case 6: loc("Partial")
         default: nil
         }
     }

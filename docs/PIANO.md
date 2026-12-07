@@ -117,6 +117,7 @@ Flusso: `AppDelegate` riceve l'URL → `FolderModel` scansiona la cartella e pos
 | M6 Formati e prestazioni ✅ | RAW con `CIRAWFilter`, precarico, cache, misure con `os_signpost` | Target del §6 rispettati |
 | M7 Rifinitura ✅ | Icona, tipi di documento per "Apri con", gestione errori (file corrotti, cartella vuota, file cancellato) | `.app` pronta da usare ogni giorno |
 | M8 Zoom e barra ✅ | Pinch to zoom e pan a due dita, barra inferiore (preset di zoom, filtro RAW gemelli), nomi sotto le miniature | |
+| M9 Lingue ✅ | Interfaccia nella lingua di sistema con inglese di riserva; 15 lingue europee (`.lproj` nel bundle) | |
 
 ### Misure dopo M6 (MacBook, file letti dal disco foto, cache calda)
 
