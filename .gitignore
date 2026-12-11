@@ -3,3 +3,4 @@ build/
 .swiftpm/
 TestImages/
 .DS_Store
+dist/

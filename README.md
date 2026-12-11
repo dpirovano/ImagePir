@@ -11,9 +11,11 @@ Piano e architettura: [docs/PIANO.md](docs/PIANO.md).
 ## Compilare e avviare
 
 ```bash
-scripts/make-app.sh            # crea build/ImagePir.app (release)
+scripts/make-app.sh            # crea build/ImagePir.app (release, universale Apple Silicon + Intel)
 open -a build/ImagePir.app ~/Pictures/foto.jpg
 ```
+
+L'app è un binario universale: lo script compila una volta per `arm64` e una per `x86_64` (bastano i Command Line Tools) e le unisce con `lipo`. Per compilare solo per il Mac in uso, più in fretta: `IMAGEPIR_ARCHS=arm64 scripts/make-app.sh`.
 
 Senza argomenti l'app chiede una foto o una cartella. Dopo la prima compilazione ImagePir compare in Finder → clic destro → "Apri con".
 
@@ -77,3 +79,18 @@ Le traduzioni sono in `Resources/<lingua>.lproj/` (`Localizable.strings` per l'i
 ```bash
 open -n build/ImagePir.app --args -AppleLanguages '(de)'
 ```
+
+## Pubblicare una nuova versione
+
+1. Aggiorna `CFBundleShortVersionString` (e incrementa `CFBundleVersion`) in `Resources/Info.plist`.
+2. Aggiungi in cima a [CHANGELOG.md](CHANGELOG.md) la sezione `## [x.y.z] - data`.
+3. `scripts/make-release.sh` → in `dist/x.y.z/` trovi lo zip (app + `LICENSE.txt`), il file `.sha256` e `release-notes.md`.
+4. Crea il tag `vx.y.z` e la release su GitHub con quei file (vedi le note di rilascio).
+
+## Licenza
+
+ImagePir è software libero: puoi ridistribuirlo e/o modificarlo secondo i termini della
+GNU General Public License versione 3 pubblicata dalla Free Software Foundation.
+È distribuito nella speranza che sia utile, ma **senza alcuna garanzia**. Testo completo in [LICENSE](LICENSE).
+
+© 2026 Daniele Pirovano · contatto: imagepir@alpenglow.it

@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to ImagePir. Versions follow `MAJOR.MINOR.PATCH`.
+Each section below is used as-is for the GitHub release notes (see `scripts/make-release.sh`).
+
+## [1.0.3] - 2026-12-11
+
+- Universal app: runs natively on both Apple Silicon and Intel Macs.
+- ImagePir is now free software under the GNU General Public License v3 (GPL-3.0).
+  The license text is included in the download and inside the app.
+- Copyright and license shown in "About ImagePir".
+
+## [1.0.2] - 2026-12-07
+
+- The interface follows the macOS language, with English as fallback.
+- 15 languages: English, Italian, French, German, Spanish, Portuguese, Dutch, Polish,
+  Swedish, Danish, Norwegian, Finnish, Czech, Greek, Ukrainian.
+- Permission prompts are translated too.
+
+## [1.0.1] - 2026-12-07
+
+- Trackpad pinch for free zoom around your fingers; when zoomed, two fingers pan the image.
+  Zooming out below the fitted view returns to fit-to-screen.
+- Bottom bar that appears at the bottom edge (press B to pin it): Reset zoom, Fit, 100%, 200%,
+  current zoom and the "Open RAW with twin JPG" option to skip RAW files that have a JPG/HEIC
+  with the same name.
+- File name under each thumbnail in the top strip.
+
+## [1.0.0] - 2026-12-06
+
+First release.
+
+- Full-screen viewer on black; browse the whole folder with keyboard and mouse wheel.
+- Hold the mouse button to zoom to 100% on the clicked point, move to pan, release to go back.
+- Thumbnail strip (top edge), EXIF panel (right edge), info overlay (top left).
+- Fast RAW display: embedded preview first, then the full-quality macOS development.
+- Background decoding, preloading of neighbouring photos and a cache of recent ones.
+- Folder auto-refresh when files are added, removed, renamed or overwritten.
