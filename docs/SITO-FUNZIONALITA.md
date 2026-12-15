@@ -1,223 +1,223 @@
-# ImagePir — Documento di base per il sito promozionale
+# ImagePir — Base document for the promotional website
 
-Versione del software descritta: **1.0.2** (dicembre 2026).
-Scopo del documento: dare a un agente AI (o a un web designer) tutto ciò che serve per costruire il sito di ImagePir senza dover leggere il codice. Tutte le funzionalità elencate sono **realmente presenti** nell'app; la sezione 9 elenca ciò che **non** c'è, per non promettere cose false.
+Software version described: **1.0.2** (December 2026).
+Purpose of the document: give an AI agent (or a web designer) everything needed to build the ImagePir website without having to read the code. All the features listed are **actually present** in the app; section 9 lists what is **not** there, so as not to promise anything false.
 
 ---
 
-## 1. In una frase
+## 1. In one sentence
 
-**ImagePir è un visualizzatore di foto per Mac, velocissimo e a schermo intero: apri una foto e sfogli l'intera cartella senza attese, anche con i file RAW, zoomi al 100% con un clic e leggi i dati di scatto quando ti servono.**
+**ImagePir is a very fast, full-screen photo viewer for Mac: open a photo and browse the whole folder without waiting, even with RAW files, zoom to 100% with one click and read the capture data when you need it.**
 
-Ispirazione dichiarata: FastStone Image Viewer (su Windows), pensato nativamente per macOS.
+Declared inspiration: FastStone Image Viewer (on Windows), designed natively for macOS.
 
-### Possibili slogan (da scegliere/adattare)
-- "Guarda le tue foto. Subito."
-- "La foto, a schermo intero. Nient'altro."
-- "Dal RAW allo schermo in un istante."
-- "Il visualizzatore di foto che macOS non ha."
+### Possible slogans (to choose/adapt)
+- "See your photos. Instantly."
+- "The photo, full screen. Nothing else."
+- "From RAW to screen in an instant."
+- "The photo viewer macOS doesn't have."
 
-## 2. Per chi è
+## 2. Who it is for
 
-- **Fotografi** (amatori e professionisti) che scattano in RAW e devono scorrere centinaia di scatti per sceglierne i migliori ("culling").
-- **Chi controlla la nitidezza** di una foto: zoom al 100% immediato per verificare messa a fuoco e dettagli.
-- **Chi vuole leggere i dati EXIF** (obiettivo, diaframma, tempo, ISO…) senza aprire un editor pesante.
-- **Chiunque** trovi lenta o ingombrante Anteprima/Foto per sfogliare cartelle di immagini.
+- **Photographers** (amateur and professional) who shoot RAW and have to go through hundreds of shots to pick the best ("culling").
+- **Anyone checking sharpness**: immediate 100% zoom to verify focus and detail.
+- **Anyone who wants to read EXIF data** (lens, aperture, shutter speed, ISO…) without opening a heavy editor.
+- **Anyone** who finds Preview/Photos slow or cumbersome for browsing image folders.
 
-## 3. Cosa lo rende diverso (i 5 punti di forza)
+## 3. What makes it different (the 5 strengths)
 
-1. **Velocità.** Decodifica fuori dall'interfaccia, precaricamento delle foto vicine e cache: la foto successiva è di solito già pronta quando premi il tasto.
-2. **RAW di serie, senza plugin.** Usa i motori di sviluppo di macOS: mostra subito l'anteprima incorporata, poi la sostituisce con lo sviluppo a qualità piena.
-3. **Zoom pensato per controllare le foto.** Tieni premuto il mouse = 100% sul punto che stai guardando; rilasci = torni a vista intera.
-4. **Interfaccia che scompare.** Tutto lo schermo è la foto su fondo nero; miniature, barra e dati compaiono solo quando porti il mouse al bordo.
-5. **Leggero e privato.** Nessuna dipendenza esterna, nessun account, nessuna connessione internet, nessuna raccolta di dati.
+1. **Speed.** Decoding off the interface thread, preloading of neighboring photos and a cache: the next photo is usually already ready when you press the key.
+2. **RAW out of the box, no plugins.** Uses the macOS development engines: shows the embedded preview immediately, then replaces it with the full-quality development.
+3. **Zoom designed for checking photos.** Hold the mouse button = 100% on the point you are looking at; release = back to the full view.
+4. **An interface that disappears.** The whole screen is the photo on a black background; thumbnails, bar and data appear only when you move the mouse to the edge.
+5. **Lightweight and private.** No external dependencies, no account, no internet connection, no data collection.
 
-## 4. Funzionalità in dettaglio
+## 4. Features in detail
 
-### 4.1 Apertura e navigazione
-- Si apre da **Finder** (doppio clic o "Apri con"), trascinando file o cartelle sull'icona nel **Dock**, da **riga di comando** o con **⌘O**.
-- Apre sia una **singola foto** sia una **cartella intera**.
-- Si apre **a schermo intero su fondo nero**, anche attorno alle foto più piccole dello schermo.
-- Scorrere la cartella: **frecce, Spazio, Backspace, PagSu/PagGiù, rotellina del mouse**; **Home/Fine** per la prima/ultima foto.
-- Ordinamento "naturale" come nel Finder (`IMG_2` viene prima di `IMG_10`).
-- **Aggiornamento automatico**: se nella cartella aggiungi, cancelli o rinomini file, o se un altro programma salva sopra la foto che stai guardando, la vista si aggiorna da sola. Se la foto corrente sparisce, passa a quella vicina.
-- Gestione degli errori: cartella vuota, file illeggibile o danneggiato mostrano un messaggio chiaro invece di bloccarsi.
+### 4.1 Opening and navigation
+- Opens from **Finder** (double click or "Open With"), by dragging files or folders onto the **Dock** icon, from the **command line** or with **⌘O**.
+- Opens either a **single photo** or a **whole folder**.
+- Opens **full screen on a black background**, also around photos smaller than the screen.
+- Browse the folder: **arrows, Space, Backspace, Page Up/Page Down, mouse scroll wheel**; **Home/End** for the first/last photo.
+- "Natural" sort order as in Finder (`IMG_2` comes before `IMG_10`).
+- **Automatic refresh**: if you add, delete or rename files in the folder, or if another program saves over the photo you are looking at, the view updates by itself. If the current photo disappears, it moves to the neighboring one.
+- Error handling: an empty folder or an unreadable or damaged file shows a clear message instead of freezing.
 
-### 4.2 Formati supportati
-Tutti i formati che il Mac sa leggere, tra cui:
-- **Comuni:** JPEG, PNG, GIF, BMP, TIFF
-- **Moderni:** HEIC/HEIF, WebP, AVIF, JPEG XL
-- **Photoshop:** PSD (immagine composita)
-- **RAW delle fotocamere:** Canon (CR2, CR3), Nikon (NEF), Sony (ARW), Fujifilm (RAF), Olympus (ORF), Panasonic (RW2), Adobe DNG e altri supportati da macOS. Testati con file reali di Sony A7R IV, Nikon Z6 III, Canon R7.
+### 4.2 Supported formats
+All the formats the Mac can read, including:
+- **Common:** JPEG, PNG, GIF, BMP, TIFF
+- **Modern:** HEIC/HEIF, WebP, AVIF, JPEG XL
+- **Photoshop:** PSD (composite image)
+- **Camera RAW:** Canon (CR2, CR3), Nikon (NEF), Sony (ARW), Fujifilm (RAF), Olympus (ORF), Panasonic (RW2), Adobe DNG and others supported by macOS. Tested with real files from Sony A7R IV, Nikon Z6 III, Canon R7.
 
-> Nota per il copywriter: l'elenco esatto dei RAW dipende dalla versione di macOS dell'utente. Evitare di promettere "tutte le fotocamere".
+> Note for the copywriter: the exact list of RAW formats depends on the user's macOS version. Avoid promising "all cameras".
 
-### 4.3 Zoom e spostamento (il cuore dell'app)
-- **Vista iniziale: adatta allo schermo**, sempre.
-- **Tieni premuto il tasto sinistro** → zoom al **100%** esattamente nel punto cliccato.
-- **Tenendo premuto, muovi il mouse** → ti sposti nell'immagine: dal bordo sinistro al bordo destro dello schermo percorri tutta la larghezza della foto, senza dover "trascinare" più volte.
-- **Tenendo premuto, gira la rotellina** → cambi lo zoom, dalla vista adattata fino all'**800%**.
-- **Rilascia il tasto** → animazione breve e torni alla vista adattata.
-- **Pinch sul trackpad** → zoom libero attorno alle dita; lo zoom **resta** finché non lo cambi. Scendendo sotto la vista adattata si torna automaticamente a "adatta allo schermo".
-- **Due dita sul trackpad** quando sei zoomato → sposti l'immagine.
-- **Barra inferiore** con pulsanti: **Reset zoom, Adatta, 100%, 200%** e indicatore dello zoom attuale.
-- Mentre la versione a piena risoluzione viene preparata, si vede subito quella adattata ingrandita: lo zoom non si "blocca" mai ad aspettare.
-- L'orientamento della foto (verticale/orizzontale, EXIF) è applicato automaticamente.
-- Gestione colore corretta: il profilo incorporato è rispettato e convertito per il monitor (anche Display P3).
+### 4.3 Zoom and panning (the heart of the app)
+- **Initial view: fit to screen**, always.
+- **Hold the left button** → zoom to **100%** exactly on the clicked point.
+- **While holding, move the mouse** → you move around the image: from the left edge to the right edge of the screen you cover the whole width of the photo, without having to "drag" several times.
+- **While holding, turn the scroll wheel** → you change the zoom, from the fitted view up to **800%**.
+- **Release the button** → short animation and you return to the fitted view.
+- **Trackpad pinch** → free zoom around your fingers; the zoom **stays** until you change it. Going below the fitted view automatically returns to "fit to screen".
+- **Two fingers on the trackpad** when zoomed → you move the image.
+- **Bottom bar** with buttons: **Reset zoom, Fit, 100%, 200%** and a current zoom indicator.
+- While the full-resolution version is being prepared, the enlarged fitted one is shown immediately: the zoom never "freezes" waiting.
+- Photo orientation (portrait/landscape, EXIF) is applied automatically.
+- Correct color management: the embedded profile is respected and converted for the monitor (including Display P3).
 
-### 4.4 Striscia di miniature (in alto)
-- Compare **portando il mouse al bordo superiore**; sparisce quando ti allontani.
-- **Tasto T** per tenerla sempre visibile (la scelta viene ricordata).
-- Ogni miniatura ha il **nome del file** sotto.
-- **Clic** su una miniatura per aprire quella foto; **rotellina** per scorrere la striscia.
-- La miniatura della foto corrente è evidenziata.
-- Le miniature vengono create solo per quelle visibili, con cancellazione dei lavori superati: regge cartelle molto grandi.
+### 4.4 Thumbnail strip (top)
+- Appears **when the mouse reaches the top edge**; disappears when you move away.
+- **T key** to keep it always visible (the choice is remembered).
+- Each thumbnail has the **file name** below it.
+- **Click** a thumbnail to open that photo; **scroll wheel** to scroll the strip.
+- The thumbnail of the current photo is highlighted.
+- Thumbnails are created only for the visible ones, with cancellation of outdated jobs: it handles very large folders.
 
-### 4.5 Pannello dati EXIF (a destra)
-- Compare **portando il mouse al bordo destro**; **tasto I** per fissarlo (scelta ricordata).
-- Non ruba la tastiera: le frecce continuano a cambiare foto.
-- Sezioni organizzate:
-  - **File:** nome, cartella, peso, tipo, date di creazione e modifica
-  - **Immagine:** pixel, profondità colore, modello e profilo colore, orientamento, risoluzione, software
-  - **Scatto:** data e ora, fotocamera, obiettivo, focale (e focale equivalente 35 mm), diaframma, tempo, ISO, compensazione dell'esposizione, programma di esposizione, misurazione, flash, bilanciamento del bianco, numeri di serie di corpo e obiettivo
-  - **Posizione:** latitudine, longitudine, altitudine (dal GPS, se presente)
-  - **IPTC:** autore, copyright, titolo, didascalia, parole chiave, città, paese
-  - **Tutti i tag:** elenco completo e grezzo di ogni metadato presente nel file, per chi vuole il dettaglio totale.
+### 4.5 EXIF data panel (right)
+- Appears **when the mouse reaches the right edge**; **I key** to pin it (choice remembered).
+- Does not steal the keyboard: the arrows keep changing photo.
+- Organized sections:
+  - **File:** name, folder, size, type, creation and modification dates
+  - **Image:** pixels, color depth, color model and profile, orientation, resolution, software
+  - **Capture:** date and time, camera, lens, focal length (and 35 mm equivalent), aperture, shutter speed, ISO, exposure compensation, exposure program, metering, flash, white balance, body and lens serial numbers
+  - **Location:** latitude, longitude, altitude (from GPS, if present)
+  - **IPTC:** author, copyright, title, caption, keywords, city, country
+  - **All tags:** the complete raw list of every metadata item present in the file, for those who want every detail.
 
-### 4.6 Informazioni sovrapposte (in alto a sinistra)
-- Riquadro semitrasparente con: **nome, peso, formato, dimensioni in pixel, data/ora, fotocamera, obiettivo, diaframma, tempo, ISO**.
-- **Tasto F** per mostrarlo/nasconderlo (scelta ricordata). Si sposta da solo sotto la striscia di miniature quando questa è visibile.
+### 4.6 Overlaid information (top left)
+- Semi-transparent box with: **name, size, format, dimensions in pixels, date/time, camera, lens, aperture, shutter speed, ISO**.
+- **F key** to show/hide it (choice remembered). It moves by itself below the thumbnail strip when the strip is visible.
 
-### 4.7 Barra inferiore
-- Compare al bordo basso dello schermo; **tasto B** per fissarla.
-- Contiene i controlli di zoom e l'opzione **"Apri RAW con JPG gemello"**: se la disattivi, scorrendo la cartella i RAW che hanno un JPG o HEIC con lo stesso nome vengono saltati — utile per chi scatta RAW+JPEG e non vuole vedere ogni foto due volte.
+### 4.7 Bottom bar
+- Appears at the bottom edge of the screen; **B key** to pin it.
+- Contains the zoom controls and the **"Open RAW with JPEG twin"** option: if you turn it off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name — useful for those who shoot RAW+JPEG and do not want to see every photo twice.
 
-### 4.8 Lingue
-L'interfaccia segue **automaticamente la lingua di macOS** (inglese se la lingua non è disponibile). **15 lingue:** inglese, italiano, francese, tedesco, spagnolo, portoghese, olandese, polacco, svedese, danese, norvegese, finlandese, ceco, greco, ucraino.
-→ Il sito dovrebbe, idealmente, essere almeno in **italiano e inglese**.
+### 4.8 Languages
+The interface **automatically follows the macOS language** (English if the language is not available). **15 languages:** English, Italian, French, German, Spanish, Portuguese, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Greek, Ukrainian.
+→ The website should ideally be in at least **Italian and English**.
 
-### 4.9 Prestazioni (dati reali misurati su MacBook)
+### 4.9 Performance (real data measured on a MacBook)
 
-| File | Prima immagine a schermo | Nitida a schermo intero | Piena risoluzione (100%) |
-|------|--------------------------|--------------------------|--------------------------|
-| RAW Sony A7R IV (61 MP) | ~25 ms (anteprima) | ~0,6 s | ~1,15 s |
-| RAW Nikon Z6 III (24 MP) | ~150 ms | uguale | ~80 ms |
-| RAW Canon R7 CR3 (32 MP) | ~90 ms | uguale | ~105 ms |
-| JPEG 36 MP | ~205 ms | uguale | ~125 ms |
+| File | First image on screen | Sharp at full screen | Full resolution (100%) |
+|------|-----------------------|----------------------|------------------------|
+| Sony A7R IV RAW (61 MP) | ~25 ms (preview) | ~0.6 s | ~1.15 s |
+| Nikon Z6 III RAW (24 MP) | ~150 ms | same | ~80 ms |
+| Canon R7 CR3 RAW (32 MP) | ~90 ms | same | ~105 ms |
+| 36 MP JPEG | ~205 ms | same | ~125 ms |
 
-Come ci riesce (per la sezione "tecnologia", linguaggio semplice):
-- Le foto vengono decodificate **in background**, senza mai bloccare l'interfaccia.
-- **Precarica** 2 foto nella direzione in cui stai andando e 1 indietro; tiene in memoria le ultime 7.
-- Se scorri velocemente, **annulla** i lavori ormai inutili.
-- Disegno accelerato dalla **GPU**.
+How it does it (for the "technology" section, in plain language):
+- Photos are decoded **in the background**, never blocking the interface.
+- **Preloads** 2 photos in the direction you are going and 1 behind; keeps the last 7 in memory.
+- If you scroll quickly, it **cancels** jobs that have become useless.
+- Drawing accelerated by the **GPU**.
 
-> Nota: sono misure con cache calda; la prima lettura a freddo da disco può richiedere qualche secondo e dipende dal disco. Presentare i numeri come "esempi misurati", non come garanzia.
+> Note: these are measurements with a warm cache; the first cold read from disk can take a few seconds and depends on the disk. Present the numbers as "measured examples", not as a guarantee.
 
-### 4.10 Privacy e sicurezza
-- **Nessuna connessione a internet**, nessun account, nessuna telemetria, nessuna pubblicità.
-- **Non modifica mai le tue foto**: è solo un visualizzatore (sola lettura).
-- Chiede il permesso a macOS solo per leggere le cartelle che apri (Scrivania, Documenti, Download, dischi esterni, schede di memoria, dischi di rete). Se neghi, mostra solo il file aperto.
+### 4.10 Privacy and security
+- **No internet connection**, no account, no telemetry, no ads.
+- **Never modifies your photos**: it is only a viewer (read-only).
+- Asks macOS for permission only to read the folders you open (Desktop, Documents, Downloads, external disks, memory cards, network disks). If you deny it, it shows only the opened file.
 
-## 5. Scorciatoie (tabella pronta per una pagina "Guida")
+## 5. Shortcuts (table ready for a "Guide" page)
 
-### Mouse e trackpad
-| Gesto | Azione |
-|-------|--------|
-| Tieni premuto il tasto sinistro | zoom 100% sul punto cliccato |
-| Tieni premuto e muovi | sposta l'inquadratura |
-| Tieni premuto + rotellina | cambia lo zoom (fino a 800%) |
-| Rilascia | torna a "adatta allo schermo" |
-| Rotellina | foto successiva / precedente |
-| Pinch (trackpad) | zoom libero |
-| Due dita (da zoomato) | sposta l'immagine |
-| Mouse al bordo **superiore** | striscia di miniature |
-| Mouse al bordo **inferiore** | barra dello zoom |
-| Mouse al bordo **destro** | pannello EXIF |
+### Mouse and trackpad
+| Gesture | Action |
+|---------|--------|
+| Hold the left button | 100% zoom on the clicked point |
+| Hold and move | pan the view |
+| Hold + scroll wheel | change the zoom (up to 800%) |
+| Release | back to "fit to screen" |
+| Scroll wheel | next / previous photo |
+| Pinch (trackpad) | free zoom |
+| Two fingers (when zoomed) | move the image |
+| Mouse at the **top** edge | thumbnail strip |
+| Mouse at the **bottom** edge | zoom bar |
+| Mouse at the **right** edge | EXIF panel |
 
-### Tastiera
-| Tasto | Azione |
-|-------|--------|
-| → ↓ Spazio PagGiù | foto successiva |
-| ← ↑ Backspace PagSu | foto precedente |
-| Home / Fine | prima / ultima foto |
-| F | mostra/nasconde le info in alto a sinistra |
-| T | fissa/libera la striscia di miniature |
-| I | fissa/libera il pannello EXIF |
-| B | fissa/libera la barra inferiore |
-| ⌘O | apri foto o cartella |
-| Esc, ⌘Q | esci |
+### Keyboard
+| Key | Action |
+|-----|--------|
+| → ↓ Space Page Down | next photo |
+| ← ↑ Backspace Page Up | previous photo |
+| Home / End | first / last photo |
+| F | show/hide the info at the top left |
+| T | pin/unpin the thumbnail strip |
+| I | pin/unpin the EXIF panel |
+| B | pin/unpin the bottom bar |
+| ⌘O | open photo or folder |
+| Esc, ⌘Q | quit |
 
-## 6. Requisiti tecnici
-- **macOS 14 (Sonoma) o successivo.**
-- Mac con Apple Silicon o Intel: **da verificare** prima di scriverlo sul sito (il progetto compila per l'architettura della macchina di build).
-- Dimensione dell'app: da misurare sul pacchetto finale (non ancora rilevata).
-- Categoria: Fotografia.
+## 6. Technical requirements
+- **macOS 14 (Sonoma) or later.**
+- Mac with Apple Silicon or Intel: **to be verified** before writing it on the site (the project builds for the build machine's architecture).
+- App size: to be measured on the final package (not yet recorded).
+- Category: Photography.
 
-## 7. Stato di distribuzione — da decidere prima di pubblicare il sito
-Oggi **non esiste un pacchetto scaricabile pubblico firmato**: l'app è compilata dal codice (`scripts/make-app.sh`) e firmata solo localmente (ad-hoc), non notarizzata da Apple, non è sull'App Store, non è sandboxed. Il codice è su GitHub: `https://github.com/dpirovano/ImagePir` (tag v1.0.0; versione corrente 1.0.2).
+## 7. Distribution status — to be decided before publishing the site
+Today **there is no public, signed downloadable package**: the app is built from the code (`scripts/make-app.sh`) and signed only locally (ad-hoc), not notarized by Apple, not on the App Store, not sandboxed. The code is on GitHub: `https://github.com/dpirovano/ImagePir` (tag v1.0.0; current version 1.0.2).
 
-Il sito deve quindi avere un pulsante "Scarica" coerente con la scelta di Daniele. Opzioni:
-- **A. Download diretto (.dmg/.zip)** su GitHub Releases: richiede firma con Apple Developer ID + notarizzazione, altrimenti macOS mostra avvisi di sicurezza (da spiegare in una mini-guida "Come aprire l'app la prima volta").
-- **B. Mac App Store:** richiede sandbox e un lavoro tecnico aggiuntivo (accesso alle cartelle con "security-scoped bookmarks").
-- **C. Solo codice sorgente / compilazione da sé** (pubblico tecnico).
+The site therefore needs a "Download" button consistent with Daniele's choice. Options:
+- **A. Direct download (.dmg/.zip)** on GitHub Releases: requires signing with an Apple Developer ID + notarization, otherwise macOS shows security warnings (to be explained in a mini-guide "How to open the app the first time").
+- **B. Mac App Store:** requires sandboxing and additional technical work (folder access with "security-scoped bookmarks").
+- **C. Source code only / build it yourself** (technical audience).
 
-Anche **prezzo/licenza** (gratuito, a pagamento, open source con quale licenza) non sono definiti: il repository non contiene un file di licenza. Da decidere e comunicare nel sito.
+**Price/license** (free, paid, open source under which license) are also undefined: the repository does not contain a license file. To be decided and communicated on the site.
 
-## 8. Struttura consigliata del sito
+## 8. Recommended site structure
 
-Una pagina principale (one-page) + pagine di supporto:
+One main page (one-page) + support pages:
 
-1. **Hero:** titolo + slogan, sottotitolo di una riga, pulsante "Scarica per macOS", screenshot/video dell'app a schermo intero con la striscia di miniature.
-2. **I 5 punti di forza** (sezione 3) con icone.
-3. **Demo dello zoom:** breve video/GIF "tieni premuto → 100% → rilascia". È la funzione più distintiva.
-4. **Per i fotografi RAW:** anteprima istantanea, sviluppo a piena qualità, opzione "RAW con JPG gemello".
-5. **Interfaccia che scompare:** tre schermate che mostrano i tre bordi (miniature in alto, barra in basso, EXIF a destra).
-6. **Dati EXIF:** screenshot del pannello con le sezioni.
-7. **Formati supportati:** griglia di badge (JPEG, PNG, HEIC, WebP, AVIF, JXL, PSD, RAW…).
-8. **Prestazioni:** tabella della sezione 4.9 in forma semplificata.
-9. **Lingue:** badge con le 15 lingue.
-10. **Privacy:** "Nessun account. Nessuna rete. Nessun tracciamento. Non tocca le tue foto."
-11. **Scorciatoie:** tabella (sezione 5), eventualmente come pagina "Guida".
-12. **Requisiti + Download + FAQ + link a GitHub.**
-13. **Footer:** contatti, licenza, privacy.
+1. **Hero:** title + slogan, one-line subtitle, "Download for macOS" button, screenshot/video of the app full screen with the thumbnail strip.
+2. **The 5 strengths** (section 3) with icons.
+3. **Zoom demo:** short video/GIF "hold → 100% → release". It is the most distinctive feature.
+4. **For RAW photographers:** instant preview, full-quality development, "RAW with JPEG twin" option.
+5. **The disappearing interface:** three screenshots showing the three edges (thumbnails at the top, bar at the bottom, EXIF on the right).
+6. **EXIF data:** screenshot of the panel with the sections.
+7. **Supported formats:** grid of badges (JPEG, PNG, HEIC, WebP, AVIF, JXL, PSD, RAW…).
+8. **Performance:** the section 4.9 table in simplified form.
+9. **Languages:** badges with the 15 languages.
+10. **Privacy:** "No account. No network. No tracking. It doesn't touch your photos."
+11. **Shortcuts:** table (section 5), possibly as a "Guide" page.
+12. **Requirements + Download + FAQ + link to GitHub.**
+13. **Footer:** contacts, license, privacy.
 
-### FAQ suggerite
-- *Modifica o cancella le mie foto?* No, è solo un visualizzatore.
-- *Funziona con i RAW della mia fotocamera?* Con quelli supportati da macOS; testati Sony, Nikon, Canon.
-- *Perché macOS mi avvisa all'apertura?* (dipende dalla scelta di distribuzione, sezione 7)
-- *Funziona su Windows/iPhone?* No, solo Mac.
-- *Come passo da un RAW al JPG gemello?* Opzione nella barra inferiore.
-- *Raccoglie dati?* No.
+### Suggested FAQ
+- *Does it modify or delete my photos?* No, it is only a viewer.
+- *Does it work with my camera's RAW files?* With those supported by macOS; Sony, Nikon, Canon tested.
+- *Why does macOS warn me when I open it?* (depends on the distribution choice, section 7)
+- *Does it work on Windows/iPhone?* No, Mac only.
+- *How do I switch from a RAW to the twin JPEG?* Option in the bottom bar.
+- *Does it collect data?* No.
 
-### Tono e stile
-- Tono diretto, sobrio, da strumento per fotografi: pochi aggettivi, fatti concreti, numeri.
-- Estetica coerente con l'app: **fondo nero**, testi chiari, la foto sempre protagonista, animazioni minime. Usare l'icona reale dell'app (`Resources/AppIcon.icns`).
-- Gli **screenshot veri** dell'app vanno fatti dall'app stessa (non ancora presenti nel repository): servono almeno 4 immagini (vista intera, miniature aperte, pannello EXIF, zoom al 100%) e idealmente una breve registrazione dello zoom.
+### Tone and style
+- Direct, sober tone, a tool for photographers: few adjectives, concrete facts, numbers.
+- Aesthetic consistent with the app: **black background**, light text, the photo always the protagonist, minimal animations. Use the app's real icon (`Resources/AppIcon.icns`).
+- The **real screenshots** must be taken from the app itself (not yet in the repository): at least 4 images are needed (full view, open thumbnails, EXIF panel, zoom at 100%) and ideally a short recording of the zoom.
 
-## 9. Cosa ImagePir NON fa (non promettere nel sito)
-- Non è un editor: nessuna modifica, ritocco, ritaglio, filtro o rotazione salvata.
-- Non cancella, sposta o rinomina file; non ha cestino.
-- Nessuna presentazione (slideshow), confronto affiancato, valutazioni a stelle/etichette, ordinamento personalizzato o ricerca.
-- Nessuna esportazione/conversione di formato, nessuna stampa, nessuna condivisione.
-- Nessun supporto per video.
-- Non sviluppa i RAW con regolazioni (mostra lo sviluppo predefinito di macOS).
-- Solo macOS: niente Windows, Linux, iOS.
-- Nessuna mappa: le coordinate GPS sono mostrate come testo.
-- Nessuna sincronizzazione cloud né account.
+## 9. What ImagePir does NOT do (do not promise on the site)
+- It is not an editor: no editing, retouching, cropping, filters or saved rotation.
+- It does not delete, move or rename files; it has no trash.
+- No slideshow, side-by-side comparison, star ratings/labels, custom sorting or search.
+- No export/format conversion, no printing, no sharing.
+- No video support.
+- It does not develop RAW with adjustments (it shows the macOS default development).
+- macOS only: no Windows, Linux, iOS.
+- No map: GPS coordinates are shown as text.
+- No cloud sync or account.
 
-*(Il piano interno cita come idee future: cestino/rinomina, rotazione senza perdita, presentazione, confronto affiancato, ordinamento per data, filtri. Non sono impegni: non annunciarle nel sito.)*
+*(The internal plan lists as future ideas: trash/rename, lossless rotation, slideshow, side-by-side comparison, sorting by date, filters. They are not commitments: do not announce them on the site.)*
 
-## 10. Dati di riferimento rapidi
+## 10. Quick reference data
 
-| Voce | Valore |
-|------|--------|
-| Nome | ImagePir |
-| Versione | 1.0.2 |
-| Piattaforma | macOS 14+ |
-| Tecnologia | Swift 6, AppKit/SwiftUI, ImageIO, Core Image; nessuna dipendenza esterna |
+| Item | Value |
+|------|-------|
+| Name | ImagePir |
+| Version | 1.0.2 |
+| Platform | macOS 14+ |
+| Technology | Swift 6, AppKit/SwiftUI, ImageIO, Core Image; no external dependencies |
 | Bundle ID | io.github.dpirovano.ImagePir |
 | Repository | https://github.com/dpirovano/ImagePir |
-| Lingue interfaccia | 15 |
-| Zoom massimo | 800% |
-| Foto in cache | 7 |
-| Test automatici | 9 suite di test unitari nel repository |
+| Interface languages | 15 |
+| Maximum zoom | 800% |
+| Photos in cache | 7 |
+| Automated tests | 9 unit test suites in the repository |
