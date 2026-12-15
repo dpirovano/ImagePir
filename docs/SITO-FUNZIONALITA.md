@@ -1,6 +1,6 @@
 # ImagePir — Base document for the promotional website
 
-Software version described: **1.0.2** (December 2026).
+Software version described: **1.0.3** (December 2026).
 Purpose of the document: give an AI agent (or a web designer) everything needed to build the ImagePir website without having to read the code. All the features listed are **actually present** in the app; section 9 lists what is **not** there, so as not to promise anything false.
 
 ---
@@ -30,7 +30,7 @@ Declared inspiration: FastStone Image Viewer (on Windows), designed natively for
 2. **RAW out of the box, no plugins.** Uses the macOS development engines: shows the embedded preview immediately, then replaces it with the full-quality development.
 3. **Zoom designed for checking photos.** Hold the mouse button = 100% on the point you are looking at; release = back to the full view.
 4. **An interface that disappears.** The whole screen is the photo on a black background; thumbnails, bar and data appear only when you move the mouse to the edge.
-5. **Lightweight and private.** No external dependencies, no account, no internet connection, no data collection.
+5. **Lightweight, private and free.** No external dependencies, no account, no internet connection, no data collection. Free software under the GNU GPL v3: the source code is public.
 
 ## 4. Features in detail
 
@@ -118,6 +118,11 @@ How it does it (for the "technology" section, in plain language):
 - **Never modifies your photos**: it is only a viewer (read-only).
 - Asks macOS for permission only to read the folders you open (Desktop, Documents, Downloads, external disks, memory cards, network disks). If you deny it, it shows only the opened file.
 
+### 4.11 License
+- **Free software under the GNU General Public License v3 (GPL-3.0)**, with no warranty. Anyone can use, study, modify and redistribute it under the terms of the license.
+- The license text is included in the download (`LICENSE.txt`) and inside the app; copyright and license also appear in "About ImagePir".
+- Copyright: © 2026 Daniele Pirovano. Contact: imagepir@alpenglow.it.
+
 ## 5. Shortcuts (table ready for a "Guide" page)
 
 ### Mouse and trackpad
@@ -149,19 +154,23 @@ How it does it (for the "technology" section, in plain language):
 
 ## 6. Technical requirements
 - **macOS 14 (Sonoma) or later.**
-- Mac with Apple Silicon or Intel: **to be verified** before writing it on the site (the project builds for the build machine's architecture).
+- **Universal app**: runs natively on both Apple Silicon and Intel Macs (since 1.0.3).
 - App size: to be measured on the final package (not yet recorded).
 - Category: Photography.
 
-## 7. Distribution status — to be decided before publishing the site
-Today **there is no public, signed downloadable package**: the app is built from the code (`scripts/make-app.sh`) and signed only locally (ad-hoc), not notarized by Apple, not on the App Store, not sandboxed. The code is on GitHub: `https://github.com/dpirovano/ImagePir` (tag v1.0.0; current version 1.0.2).
+## 7. Distribution status — to be confirmed before publishing the site
+The repository includes `scripts/make-release.sh`, which prepares the download package: a **universal** `ImagePir-<version>.zip` (app + `LICENSE.txt`), its **SHA-256** checksum and the release notes taken from `CHANGELOG.md`. The package is meant for **GitHub Releases**. The app is signed only locally (ad-hoc), **not notarized by Apple**, not on the App Store, not sandboxed. The code is on GitHub: `https://github.com/dpirovano/ImagePir` (current version 1.0.3).
 
-The site therefore needs a "Download" button consistent with Daniele's choice. Options:
-- **A. Direct download (.dmg/.zip)** on GitHub Releases: requires signing with an Apple Developer ID + notarization, otherwise macOS shows security warnings (to be explained in a mini-guide "How to open the app the first time").
-- **B. Mac App Store:** requires sandboxing and additional technical work (folder access with "security-scoped bookmarks").
-- **C. Source code only / build it yourself** (technical audience).
+Before linking the "Download" button, **check that the 1.0.3 release has actually been published** on GitHub Releases (the script only prepares the files; the tag and the release are created by hand).
 
-**Price/license** (free, paid, open source under which license) are also undefined: the repository does not contain a license file. To be decided and communicated on the site.
+Because the app is not notarized, on first launch macOS may say it cannot verify it. The site needs a mini-guide "How to open the app the first time": System Settings › Privacy & Security › **Open Anyway**. Also show the SHA-256 and how to verify it (`shasum -a 256 -c ImagePir-<version>.zip.sha256`).
+
+Distribution options still open:
+- **Notarized download:** signing with an Apple Developer ID + notarization would remove the warning (not done today).
+- **Mac App Store:** requires sandboxing and additional technical work (folder access with "security-scoped bookmarks").
+- **Build it yourself** from the source (technical audience): already possible, see the README.
+
+**Price and license:** decided. ImagePir is **free** and **open source under the GPL-3.0** (since 1.0.3; before it the repository had no license file). Say it clearly on the site.
 
 ## 8. Recommended site structure
 
@@ -178,13 +187,15 @@ One main page (one-page) + support pages:
 9. **Languages:** badges with the 15 languages.
 10. **Privacy:** "No account. No network. No tracking. It doesn't touch your photos."
 11. **Shortcuts:** table (section 5), possibly as a "Guide" page.
-12. **Requirements + Download + FAQ + link to GitHub.**
-13. **Footer:** contacts, license, privacy.
+12. **Requirements (macOS 14+, Apple Silicon and Intel) + Download + FAQ + link to GitHub.**
+13. **Footer:** contacts (imagepir@alpenglow.it), license (GPL-3.0, link to the full text), privacy.
 
 ### Suggested FAQ
 - *Does it modify or delete my photos?* No, it is only a viewer.
 - *Does it work with my camera's RAW files?* With those supported by macOS; Sony, Nikon, Canon tested.
-- *Why does macOS warn me when I open it?* (depends on the distribution choice, section 7)
+- *Why does macOS warn me when I open it?* The app is not notarized by Apple yet: open System Settings › Privacy & Security and click **Open Anyway** (section 7).
+- *Is it free?* Yes. It is free software under the GNU GPL v3, and the source code is public on GitHub.
+- *Does it run on Intel Macs?* Yes, the app is universal: Apple Silicon and Intel.
 - *Does it work on Windows/iPhone?* No, Mac only.
 - *How do I switch from a RAW to the twin JPEG?* Option in the bottom bar.
 - *Does it collect data?* No.
@@ -212,12 +223,13 @@ One main page (one-page) + support pages:
 | Item | Value |
 |------|-------|
 | Name | ImagePir |
-| Version | 1.0.2 |
-| Platform | macOS 14+ |
+| Version | 1.0.3 |
+| Platform | macOS 14+, universal (Apple Silicon + Intel) |
 | Technology | Swift 6, AppKit/SwiftUI, ImageIO, Core Image; no external dependencies |
 | Bundle ID | io.github.dpirovano.ImagePir |
 | Repository | https://github.com/dpirovano/ImagePir |
 | Interface languages | 15 |
 | Maximum zoom | 800% |
 | Photos in cache | 7 |
-| Automated tests | 9 unit test suites in the repository |
+| License | GNU GPL v3 (free software) |
+| Automated tests | 78 unit tests in 13 suites, in the repository |
