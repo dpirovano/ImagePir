@@ -85,4 +85,11 @@ private struct SectionView: View {
 /// Hosting view that never takes keyboard focus, so arrow keys keep navigating photos.
 final class NonFocusingHostingView<Content: View>: NSHostingView<Content> {
     override var acceptsFirstResponder: Bool { false }
+
+    /// NSHostingView takes clicks even while hidden: without this the closed menu, which
+    /// covers the whole window, would steal every other click from the bars below (seen only
+    /// with real events in an on-screen window, so no unit test covers it).
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        isHiddenOrHasHiddenAncestor ? nil : super.hitTest(point)
+    }
 }

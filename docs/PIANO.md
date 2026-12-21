@@ -118,6 +118,8 @@ Flow: `AppDelegate` receives the URL → `FolderModel` scans the folder and sets
 | M7 Polish ✅ | Icon, document types for "Open With", error handling (corrupt files, empty folder, deleted file) | `.app` ready for daily use |
 | M8 Zoom and bar ✅ | Pinch to zoom and two-finger pan, bottom bar (zoom presets, RAW twin filter), names under the thumbnails | |
 | M9 Languages ✅ | Interface in the system language with English fallback; 15 European languages (`.lproj` in the bundle) | |
+| M10 Menu ✅ | Menu button in the bar (or M): modal with sections on the left and content on the right; display settings (RAW twin filter) and about | |
+| M11 Updates ✅ | Check for the latest GitHub release (once a day or on request) and verified download of the zip, in the Updates section of the menu | A 1.0.2 copy finds, downloads and shows 1.0.3 in the Finder |
 
 ### Measurements after M6 (MacBook, files read from the photo disk, warm cache)
 

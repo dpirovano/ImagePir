@@ -6,11 +6,9 @@ import SwiftUI
 final class BottomBarModel {
     /// nil when the photo is fitted to the screen, otherwise the zoom (1 = 100%).
     var zoom: CGFloat?
-    /// When false, RAW files with a JPEG/HEIC twin are skipped while browsing.
-    var opensRawTwins = true
 
     @ObservationIgnored var onZoom: ((CGFloat?) -> Void)?
-    @ObservationIgnored var onOpensRawTwinsChange: ((Bool) -> Void)?
+    @ObservationIgnored var onMenu: (() -> Void)?
 
     var zoomText: String {
         guard let zoom else { return loc("Fit") }
@@ -18,7 +16,7 @@ final class BottomBarModel {
     }
 }
 
-/// Bar that slides in from the bottom edge: zoom presets and the RAW twin filter.
+/// Bar that slides in from the bottom edge: zoom presets and the button that opens the menu.
 struct BottomBarView: View {
     static let height: CGFloat = 44
 
@@ -47,14 +45,11 @@ struct BottomBarView: View {
 
             Spacer(minLength: 16)
 
-            Toggle("Open RAW with JPEG twin", isOn: Binding(
-                get: { model.opensRawTwins },
-                set: { value in
-                    model.opensRawTwins = value
-                    model.onOpensRawTwinsChange?(value)
-                }))
-                .toggleStyle(.checkbox)
-                .help("When off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name")
+            Button {
+                model.onMenu?()
+            } label: {
+                Label("Menu", systemImage: "line.3.horizontal")
+            }
         }
         .buttonStyle(.bordered)
         .controlSize(.small)

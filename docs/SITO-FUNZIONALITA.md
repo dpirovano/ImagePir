@@ -1,6 +1,6 @@
 # ImagePir — Base document for the promotional website
 
-Software version described: **1.0.3** (December 2026).
+Software version described: **1.1.0** (December 2026).
 Purpose of the document: give an AI agent (or a web designer) everything needed to build the ImagePir website without having to read the code. All the features listed are **actually present** in the app; section 9 lists what is **not** there, so as not to promise anything false.
 
 ---
@@ -30,7 +30,7 @@ Declared inspiration: FastStone Image Viewer (on Windows), designed natively for
 2. **RAW out of the box, no plugins.** Uses the macOS development engines: shows the embedded preview immediately, then replaces it with the full-quality development.
 3. **Zoom designed for checking photos.** Hold the mouse button = 100% on the point you are looking at; release = back to the full view.
 4. **An interface that disappears.** The whole screen is the photo on a black background; thumbnails, bar and data appear only when you move the mouse to the edge.
-5. **Lightweight, private and free.** No external dependencies, no account, no internet connection, no data collection. Free software under the GNU GPL v3: the source code is public.
+5. **Lightweight, private and free.** No external dependencies, no account, no data collection. The only internet connection is the update check on GitHub, which can be turned off. Free software under the GNU GPL v3: the source code is public.
 
 ## 4. Features in detail
 
@@ -90,7 +90,10 @@ All the formats the Mac can read, including:
 
 ### 4.7 Bottom bar
 - Appears at the bottom edge of the screen; **B key** to pin it.
-- Contains the zoom controls and the **"Open RAW with JPEG twin"** option: if you turn it off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name — useful for those who shoot RAW+JPEG and do not want to see every photo twice.
+- Contains the zoom controls and the **Menu** button (also the **M key**), which opens a box with the sections on the left and the content on the right.
+- **Menu › Display settings:** **"Open RAW with JPEG twin"** option: if you turn it off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name — useful for those who shoot RAW+JPEG and do not want to see every photo twice.
+- **Menu › Updates:** automatic check once a day (can be turned off) or with "Check now"; if there is a new version it downloads it, verifies its integrity and shows it in the Finder, ready to replace the old one.
+- **Menu › About:** version, license, source code and contact.
 
 ### 4.8 Languages
 The interface **automatically follows the macOS language** (English if the language is not available). **15 languages:** English, Italian, French, German, Spanish, Portuguese, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Greek, Ukrainian.
@@ -114,7 +117,7 @@ How it does it (for the "technology" section, in plain language):
 > Note: these are measurements with a warm cache; the first cold read from disk can take a few seconds and depends on the disk. Present the numbers as "measured examples", not as a guarantee.
 
 ### 4.10 Privacy and security
-- **No internet connection**, no account, no telemetry, no ads.
+- **No account, no telemetry, no ads.** The only internet connection is to GitHub, to look for and download updates: at most one automatic check a day, which can be turned off.
 - **Never modifies your photos**: it is only a viewer (read-only).
 - Asks macOS for permission only to read the folders you open (Desktop, Documents, Downloads, external disks, memory cards, network disks). If you deny it, it shows only the opened file.
 
@@ -136,7 +139,7 @@ How it does it (for the "technology" section, in plain language):
 | Pinch (trackpad) | free zoom |
 | Two fingers (when zoomed) | move the image |
 | Mouse at the **top** edge | thumbnail strip |
-| Mouse at the **bottom** edge | zoom bar |
+| Mouse at the **bottom** edge | zoom bar and Menu button |
 | Mouse at the **right** edge | EXIF panel |
 
 ### Keyboard
@@ -149,8 +152,10 @@ How it does it (for the "technology" section, in plain language):
 | T | pin/unpin the thumbnail strip |
 | I | pin/unpin the EXIF panel |
 | B | pin/unpin the bottom bar |
+| M | open/close the menu |
 | ⌘O | open photo or folder |
-| Esc, ⌘Q | quit |
+| Esc | closes the menu if it is open, otherwise quits |
+| ⌘Q | quit |
 
 ## 6. Technical requirements
 - **macOS 14 (Sonoma) or later.**
@@ -159,9 +164,9 @@ How it does it (for the "technology" section, in plain language):
 - Category: Photography.
 
 ## 7. Distribution status
-The repository includes `scripts/make-release.sh`, which prepares the download package: a **universal** `ImagePir-<version>.zip` (app + `LICENSE.txt`), its **SHA-256** checksum and the release notes taken from `CHANGELOG.md`. The package is distributed through **GitHub Releases**. The app is signed only locally (ad-hoc), **not notarized by Apple**, not on the App Store, not sandboxed. The code is on GitHub: `https://github.com/dpirovano/ImagePir` (current version 1.0.3).
+The repository includes `scripts/make-release.sh`, which prepares the download package: a **universal** `ImagePir-<version>.zip` (app + `LICENSE.txt`), its **SHA-256** checksum and the release notes taken from `CHANGELOG.md`. The package is distributed through **GitHub Releases**. The app is signed only locally (ad-hoc), **not notarized by Apple**, not on the App Store, not sandboxed. The code is on GitHub: `https://github.com/dpirovano/ImagePir` (current version 1.1.0).
 
-The **1.0.3 release is published** on GitHub Releases: the site's "Download" button can link to it.
+The **1.0.3 release is published** on GitHub Releases (1.1.0 is ready but not published yet): the site's "Download" button can link to it.
 
 Because the app is not notarized, on first launch macOS may say it cannot verify it. The site needs a mini-guide "How to open the app the first time": System Settings › Privacy & Security › **Open Anyway**. Also show the SHA-256 and how to verify it (`shasum -a 256 -c ImagePir-<version>.zip.sha256`).
 
@@ -185,7 +190,7 @@ One main page (one-page) + support pages:
 7. **Supported formats:** grid of badges (JPEG, PNG, HEIC, WebP, AVIF, JXL, PSD, RAW…).
 8. **Performance:** the section 4.9 table in simplified form.
 9. **Languages:** badges with the 15 languages.
-10. **Privacy:** "No account. No network. No tracking. It doesn't touch your photos."
+10. **Privacy:** "No account. No tracking. Online only for updates, if you want. It doesn't touch your photos."
 11. **Shortcuts:** table (section 5), possibly as a "Guide" page.
 12. **Requirements (macOS 14+, Apple Silicon and Intel) + Download + FAQ + link to GitHub.**
 13. **Footer:** contacts (imagepir@alpenglow.it), license (GPL-3.0, link to the full text), privacy.
@@ -197,7 +202,7 @@ One main page (one-page) + support pages:
 - *Is it free?* Yes. It is free software under the GNU GPL v3, and the source code is public on GitHub.
 - *Does it run on Intel Macs?* Yes, the app is universal: Apple Silicon and Intel.
 - *Does it work on Windows/iPhone?* No, Mac only.
-- *How do I switch from a RAW to the twin JPEG?* Option in the bottom bar.
+- *How do I switch from a RAW to the twin JPEG?* Option in Menu › Display settings.
 - *Does it collect data?* No.
 
 ### Tone and style
@@ -223,7 +228,7 @@ One main page (one-page) + support pages:
 | Item | Value |
 |------|-------|
 | Name | ImagePir |
-| Version | 1.0.3 |
+| Version | 1.1.0 |
 | Platform | macOS 14+, universal (Apple Silicon + Intel) |
 | Technology | Swift 6, AppKit/SwiftUI, ImageIO, Core Image; no external dependencies |
 | Bundle ID | io.github.dpirovano.ImagePir |
@@ -232,4 +237,4 @@ One main page (one-page) + support pages:
 | Maximum zoom | 800% |
 | Photos in cache | 7 |
 | License | GNU GPL v3 (free software) |
-| Automated tests | 78 unit tests in 13 suites, in the repository |
+| Automated tests | 96 unit tests in 14 suites, in the repository |

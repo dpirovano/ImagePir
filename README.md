@@ -53,7 +53,7 @@ If building the tests reports "plugin for module 'TestingMacros' not found" on e
 | Trackpad pinch | free zoom around your fingers; the zoom stays until you change it (below the fitted view it returns to fit-to-screen) |
 | Two fingers when zoomed | pan the image |
 | Mouse at the top edge | shows the thumbnail strip with each file's name (click to open, scroll wheel to scroll it) |
-| Mouse at the bottom edge | shows the bottom bar: Reset zoom, Fit, 100%, 200%, current zoom and the "Open RAW with JPEG twin" checkbox (when unchecked, browsing the folder skips RAW files that have a JPEG or HEIC with the same name) |
+| Mouse at the bottom edge | shows the bottom bar: Reset zoom, Fit, 100%, 200%, current zoom and the Menu button |
 | Mouse at the right edge | shows the EXIF panel (file, image, capture, location, IPTC, all tags) |
 
 ## Keys
@@ -67,8 +67,20 @@ If building the tests reports "plugin for module 'TestingMacros' not found" on e
 | T | pin / unpin the thumbnail strip |
 | I | pin / unpin the EXIF panel on the right |
 | B | pin / unpin the bottom bar |
+| M | open / close the menu |
 | ⌘O | open |
-| Esc, ⌘Q | quit |
+| Esc | closes the menu if it is open, otherwise quits |
+| ⌘Q | quit |
+
+## Menu
+
+Opens from the Menu button in the bottom bar or with M; closes with ✕, Esc, M or a click outside the box.
+
+- **Display settings**: "Open RAW with JPEG twin" checkbox (when unchecked, browsing the folder skips RAW files that have a JPEG or HEIC with the same name).
+- **Updates**: automatic check (on by default, can be turned off), "Check now" and download of the new version.
+- **About**: version, license, source code and contact.
+
+To add a section: a case in `MenuSection` and its view in `MenuView` (`Sources/ImagePir/UI/MenuView.swift`).
 
 ## Languages
 
@@ -80,12 +92,29 @@ The translations are in `Resources/<language>.lproj/` (`Localizable.strings` for
 open -n build/ImagePir.app --args -AppleLanguages '(de)'
 ```
 
+## Updates
+
+At most once a day, shortly after launch, ImagePir asks GitHub for the latest release. If it is newer, the menu opens on the Updates section, with buttons to download it, be reminded later or skip that version; otherwise nothing is shown. The downloaded zip replaces the old app by hand.
+
+The logic is in `Sources/ImagePir/Update/`; the interface (`UI/UpdatesView.swift`) uses only `UpdateController`:
+
+- `checkAutomaticallyIfDue()` at launch: at most one check a day, silently; if there is a version to offer it calls `onUpdateFound`.
+- `checkNow()` from the menu: the outcome, whatever it is, arrives in `state`, which SwiftUI observes.
+- `download(_:)` downloads the zip to Downloads, verifies its SHA-256 and shows it in the Finder; if the release has no verifiable zip it opens the page on GitHub.
+- `skip(_:)` ignores a version; `checksAutomatically` is the preference (on if not set).
+
+The test against the real GitHub runs only on request:
+
+```bash
+IMAGEPIR_TEST_NETWORK=1 swift test --filter UpdateTests --scratch-path ~/Library/Caches/ImagePir/build
+```
+
 ## Publishing a new version
 
 1. Update `CFBundleShortVersionString` (and increment `CFBundleVersion`) in `Resources/Info.plist`.
 2. Add the `## [x.y.z] - date` section at the top of [CHANGELOG.md](CHANGELOG.md).
 3. `scripts/make-release.sh` → in `dist/x.y.z/` you get the zip (app + `LICENSE.txt`), the `.sha256` file and `release-notes.md`.
-4. Create the `vx.y.z` tag and the GitHub release with those files (see the release notes).
+4. Create a **draft** release on GitHub with the tag `vx.y.z`, upload those files and only then publish it: the update check looks for `ImagePir-x.y.z.zip` as soon as the release is visible. Do not change the form of the tag or the name of the zip.
 
 ## License
 

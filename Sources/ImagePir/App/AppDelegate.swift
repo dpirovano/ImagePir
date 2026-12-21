@@ -3,7 +3,8 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private lazy var viewer = ViewerWindowController()
+    private let updates = UpdateController()
+    private lazy var viewer = ViewerWindowController(updates: updates)
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
@@ -16,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let url = Self.fileArguments().first {
             viewer.open(url)
         }
+        updates.checkAutomaticallyIfDue()
         // Finder "Open With" delivers its files via application(_:open:) around launch;
         // if nothing arrived, ask for a file.
         DispatchQueue.main.async { [self] in
