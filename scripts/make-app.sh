@@ -25,7 +25,8 @@ for ARCH in $ARCHS; do
   SLICES+=("$(swift build -c "$CONFIG" --scratch-path "$ARCH_SCRATCH" --triple "$TRIPLE" --show-bin-path)/ImagePir")
 done
 
-APP="$ROOT/build/ImagePir.app"
+# Assemble and sign here too, for the same reason; the finished app is then copied to build/.
+APP="$SCRATCH/app/ImagePir.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
@@ -39,6 +40,13 @@ cp "$ROOT/LICENSE" "$APP/Contents/Resources/LICENSE.txt"
 
 xattr -cr "$APP"
 codesign --force --sign - "$APP" >/dev/null
+codesign --verify --strict "$APP"
+
+BUILT="$ROOT/build/ImagePir.app"
+rm -rf "$BUILT"
+mkdir -p "$ROOT/build"
+ditto "$APP" "$BUILT"
+APP="$BUILT"
 
 # Let Launch Services know about the app so "Open With" lists it.
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister

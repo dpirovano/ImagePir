@@ -26,10 +26,14 @@ fi
 
 scripts/make-app.sh release
 
+# Package the signed original, not the copy in build/: iCloud may have tagged that one.
+SCRATCH="${IMAGEPIR_BUILD_DIR:-$HOME/Library/Caches/ImagePir/build}"
+
 rm -rf "$OUT"
-STAGE="$OUT/stage"
-mkdir -p "$STAGE"
-ditto build/ImagePir.app "$STAGE/ImagePir.app"
+STAGE="$SCRATCH/stage"
+rm -rf "$STAGE"
+mkdir -p "$OUT" "$STAGE"
+ditto "$SCRATCH/app/ImagePir.app" "$STAGE/ImagePir.app"
 cp LICENSE "$STAGE/LICENSE.txt"
 
 # --norsrc: no AppleDouble/resource-fork files inside the zip.
