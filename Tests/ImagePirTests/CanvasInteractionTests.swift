@@ -47,6 +47,27 @@ import Testing
         #expect(abs(before - after) < 0.001)
     }
 
+    /// SwiftUI views answer hit tests only inside a window, once laid out.
+    private func putInWindow() -> NSWindow {
+        let window = NSWindow(contentRect: canvas.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = canvas
+        canvas.layoutSubtreeIfNeeded()
+        return window
+    }
+
+    @Test func clicksOnABarDoNotZoomThePhoto() {
+        let bar = NonFocusingHostingView(rootView: BottomBarView(model: BottomBarModel()))
+        bar.frame = CGRect(x: 0, y: 0, width: canvas.bounds.width, height: BottomBarView.height)
+        canvas.addSubview(bar)
+        let window = putInWindow()
+        defer { window.close() }
+        canvas.mouseDown(with: mouse(.leftMouseDown, CGPoint(x: 700, y: 20)))
+        #expect(!canvas.isZoomed)
+        canvas.mouseDown(with: mouse(.leftMouseDown, CGPoint(x: 700, y: 300)))
+        #expect(canvas.isHeldZoom)
+    }
+
     @Test func ignoresGesturesWhileTheMenuIsOpen() {
         var navigations = 0
         canvas.onNavigate = { _ in navigations += 1 }

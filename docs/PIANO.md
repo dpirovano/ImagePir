@@ -1,145 +1,146 @@
-# ImagePir: analisi tecnologica e piano della v1
+# ImagePir: technology analysis and v1 plan
 
-Visualizzatore di immagini per macOS ispirato a FastStone Image Viewer. La v1 è volutamente piccola: si apre una foto, la si guarda a schermo intero, si scorre la cartella, si ispeziona a 100% e si leggono i dati di scatto.
+An image viewer for macOS inspired by FastStone Image Viewer. v1 is deliberately small: you open a photo, view it full screen, browse the folder, inspect it at 100% and read the capture data.
 
-## 1. Requisiti della v1
+## 1. v1 requirements
 
-| # | Requisito | Note di comportamento |
-|---|-----------|------------------------|
-| R1 | Apertura a schermo intero | Doppio clic in Finder / "Apri con" / trascinamento sull'icona del Dock / argomento da riga di comando |
-| R2 | Navigatore orizzontale in alto | Striscia di miniature dei file della cartella, clic per saltare, rotellina per scorrere |
-| R3 | Pannello EXIF a destra, a scomparsa | Compare portando il mouse al bordo destro o con il tasto `I` |
-| R4 | Sfondo nero | Ovunque, anche intorno all'immagine adattata |
-| R5 | Adatta allo schermo + zoom col mouse | Tasto sinistro premuto = 100% sul punto sotto il cursore; trascinando si sposta l'inquadratura; al rilascio si torna ad "adatta" |
-| R6 | Tutti i formati principali | JPEG, PNG, HEIC/HEIF, TIFF, GIF, BMP, WebP, AVIF, JPEG XL, PSD (composito), RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…) |
-| R7 | Overlay in alto a sinistra | Semitrasparente: nome, peso, formato, pixel, data/ora di scatto, fotocamera, obiettivo, diaframma, tempo, ISO |
+| # | Requirement | Behavior notes |
+|---|-------------|----------------|
+| R1 | Full-screen opening | Double click in Finder / "Open With" / drag onto the Dock icon / command-line argument |
+| R2 | Horizontal navigator at the top | Strip of thumbnails of the folder's files, click to jump, scroll wheel to scroll |
+| R3 | EXIF panel on the right, auto-hiding | Appears when the mouse reaches the right edge or with the `I` key |
+| R4 | Black background | Everywhere, also around the fitted image |
+| R5 | Fit to screen + mouse zoom | Left button held = 100% on the point under the cursor; dragging moves the view; on release it returns to "fit" |
+| R6 | All the main formats | JPEG, PNG, HEIC/HEIF, TIFF, GIF, BMP, WebP, AVIF, JPEG XL, PSD (composite), RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…) |
+| R7 | Overlay at the top left | Semi-transparent: name, size, format, pixels, capture date/time, camera, lens, aperture, shutter speed, ISO |
 
-## 2. Opzioni valutate
+## 2. Options evaluated
 
-| Opzione | Pro | Contro | Verdetto |
-|---------|-----|--------|----------|
-| **Swift + AppKit (+ SwiftUI per i pannelli)** | Usa ImageIO/Core Image di sistema: HEIC, AVIF, JXL, RAW e EXIF "gratis"; avvio istantaneo; GPU e memoria efficienti; controllo totale degli eventi mouse | Solo macOS (che è l'obiettivo) | **Scelta** |
-| SwiftUI puro | Meno codice per le UI semplici | Gesti fini (pressione prolungata + trascinamento con mappatura al cursore), schermo intero senza bordi e liste di migliaia di miniature sono più fragili e meno performanti | Solo per pannelli secondari |
-| Electron / Tauri | Web stack noto, multipiattaforma | Niente RAW né (in modo affidabile) HEIC nel motore web; servirebbero librerie native comunque; avvio lento, molta RAM | Scartata |
-| Qt (C++/Python) | Multipiattaforma | Aspetto non nativo, RAW/HEIC tramite librerie terze (LibRaw, libheif), licenze, bundle pesante | Scartata |
-| C++ + LibRaw/libvips | Massimo controllo sul RAW | Enorme lavoro di integrazione per una v1 | Eventuale fase futura solo per il RAW |
+| Option | Pros | Cons | Verdict |
+|--------|------|------|---------|
+| **Swift + AppKit (+ SwiftUI for the panels)** | Uses the system ImageIO/Core Image: HEIC, AVIF, JXL, RAW and EXIF "for free"; instant launch; efficient GPU and memory; full control of mouse events | macOS only (which is the goal) | **Chosen** |
+| Pure SwiftUI | Less code for simple UIs | Fine-grained gestures (long press + drag with cursor mapping), borderless full screen and lists of thousands of thumbnails are more fragile and less performant | Only for secondary panels |
+| Electron / Tauri | Familiar web stack, cross-platform | No RAW or (reliably) HEIC in the web engine; native libraries would be needed anyway; slow launch, lots of RAM | Discarded |
+| Qt (C++/Python) | Cross-platform | Non-native look, RAW/HEIC via third-party libraries (LibRaw, libheif), licenses, heavy bundle | Discarded |
+| C++ + LibRaw/libvips | Maximum control over RAW | Huge integration effort for a v1 | Possible future phase for RAW only |
 
-### Perché lo stack nativo vince su questo prodotto
+### Why the native stack wins for this product
 
-- **ImageIO** (`CGImageSource`) decodifica tutti i formati di R6 e legge in un'unica chiamata i dizionari EXIF, TIFF, GPS, IPTC e del produttore (`CGImageSourceCopyPropertiesAtIndex`).
-- **Miniature e anteprime veloci**: `CGImageSourceCreateThumbnailAtIndex` usa la miniatura o l'anteprima JPEG incorporata (fondamentale per i RAW, dove l'anteprima "adatta allo schermo" arriva in pochi millisecondi senza sviluppare il file).
-- **Decodifica ridimensionata** (`kCGImageSourceThumbnailMaxPixelSize`): per la vista adattata si decodifica già alla risoluzione dello schermo, non a 45 megapixel.
-- **Core Image `CIRAWFilter`** per lo sviluppo RAW a piena risoluzione quando si zooma al 100%.
-- **Core Animation** (`CALayer`) per disegnare e spostare l'immagine con la GPU: zoom e pan fluidi a 120 Hz.
+- **ImageIO** (`CGImageSource`) decodes all the R6 formats and reads the EXIF, TIFF, GPS, IPTC and maker dictionaries in a single call (`CGImageSourceCopyPropertiesAtIndex`).
+- **Fast thumbnails and previews**: `CGImageSourceCreateThumbnailAtIndex` uses the embedded JPEG thumbnail or preview (essential for RAW, where the "fit to screen" preview arrives in a few milliseconds without developing the file).
+- **Downsized decoding** (`kCGImageSourceThumbnailMaxPixelSize`): for the fitted view the image is decoded directly at screen resolution, not at 45 megapixels.
+- **Core Image `CIRAWFilter`** for full-resolution RAW development when zooming to 100%.
+- **Core Animation** (`CALayer`) to draw and move the image on the GPU: smooth zoom and pan at 120 Hz.
 
-## 3. Scelte tecniche
+## 3. Technical choices
 
-- **Linguaggio**: Swift 6 (strict concurrency), toolchain già installata (Swift 6.4).
-- **Sistema minimo**: macOS 14 Sonoma (JPEG XL e API ImageIO recenti). Proposta modificabile.
-- **UI**: AppKit per finestra, canvas e striscia miniature; SwiftUI ospitato in `NSHostingView` per overlay e pannello EXIF (testo, tabelle, trasparenze).
-- **Build**: Swift Package Manager + script `scripts/make-app.sh` che assembla `ImagePir.app` (Info.plist con i tipi di documento, icona, firma ad-hoc). Funziona con i soli Command Line Tools presenti sulla macchina; Xcode diventa utile solo per Instruments/debug visuale.
-- **Nessuna sandbox** nella v1 (non è un'app da App Store): così l'app legge liberamente tutta la cartella del file aperto. Se un giorno si va sull'App Store servono i bookmark con ambito di sicurezza.
-- **Dipendenze esterne**: nessuna.
+- **Language**: Swift 6 (strict concurrency), toolchain already installed (Swift 6.4).
+- **Minimum system**: macOS 14 Sonoma (JPEG XL and recent ImageIO APIs). Open to change.
+- **UI**: AppKit for the window, canvas and thumbnail strip; SwiftUI hosted in `NSHostingView` for the overlay and the EXIF panel (text, tables, transparency).
+- **Build**: Swift Package Manager + the `scripts/make-app.sh` script that assembles `ImagePir.app` (Info.plist with the document types, icon, ad-hoc signature). Works with only the Command Line Tools present on the machine; Xcode is useful only for Instruments/visual debugging.
+- **No sandbox** in v1 (it is not an App Store app): this way the app freely reads the whole folder of the opened file. If it ever goes to the App Store, security-scoped bookmarks are needed.
+- **External dependencies**: none.
 
-## 4. Architettura
+## 4. Architecture
 
 ```
 Sources/ImagePir/
   App/
-    main.swift                 avvio NSApplication
-    AppDelegate.swift          application(_:open:), argomenti CLI, menu minimo
+    main.swift                 NSApplication startup
+    AppDelegate.swift          application(_:open:), CLI arguments, minimal menu
   Model/
-    FolderModel.swift          elenco file immagine della cartella, ordinamento "naturale", indice corrente
-    PhotoMetadata.swift        struct con i campi già formattati (f/2.8, 1/250 s, ISO 400…)
+    FolderModel.swift          list of the folder's image files, "natural" sort order, current index
+    PhotoMetadata.swift        struct with already-formatted fields (f/2.8, 1/250 s, ISO 400…)
   Imaging/
-    ImageLoader.swift          actor: decodifica adattata allo schermo e a piena risoluzione
-    ImageCache.swift           LRU in memoria (corrente ± 2 precaricate)
-    ThumbnailProvider.swift    miniature in background con cancellazione
-    MetadataReader.swift       CGImageSource → PhotoMetadata + dizionari grezzi per il pannello
-    SupportedTypes.swift       UTType supportati (da CGImageSourceCopyTypeIdentifiers)
+    ImageLoader.swift          actor: screen-fitted and full-resolution decoding
+    ImageCache.swift           in-memory LRU (current ± 2 preloaded)
+    ThumbnailProvider.swift    background thumbnails with cancellation
+    MetadataReader.swift       CGImageSource → PhotoMetadata + raw dictionaries for the panel
+    SupportedTypes.swift       supported UTTypes (from CGImageSourceCopyTypeIdentifiers)
   UI/
-    ViewerWindowController.swift  finestra senza bordi a tutto schermo, tastiera
-    ImageCanvasView.swift      CALayer, matematica di zoom/pan, eventi mouse
-    ThumbnailStripView.swift   NSCollectionView orizzontale
-    InfoOverlayView.swift      SwiftUI, angolo in alto a sinistra
-    ExifPanelView.swift        SwiftUI, pannello laterale destro
+    ViewerWindowController.swift  borderless full-screen window, keyboard
+    ImageCanvasView.swift      CALayer, zoom/pan math, mouse events
+    ThumbnailStripView.swift   horizontal NSCollectionView
+    InfoOverlayView.swift      SwiftUI, top-left corner
+    ExifPanelView.swift        SwiftUI, right side panel
 Tests/ImagePirTests/           Swift Testing
 scripts/make-app.sh
 Resources/Info.plist, AppIcon.icns
 ```
 
-Flusso: `AppDelegate` riceve l'URL → `FolderModel` scansiona la cartella e posiziona l'indice → `ImageLoader` decodifica l'immagine alla dimensione dello schermo (anteprima incorporata per i RAW) → `ImageCanvasView` la mostra; in parallelo `MetadataReader` popola overlay/pannello e `ImageCache` precarica le vicine.
+Flow: `AppDelegate` receives the URL → `FolderModel` scans the folder and sets the index → `ImageLoader` decodes the image at screen size (embedded preview for RAW) → `ImageCanvasView` shows it; in parallel `MetadataReader` fills the overlay/panel and `ImageCache` preloads the neighbors.
 
-## 5. Comportamenti chiave in dettaglio
+## 5. Key behaviors in detail
 
-### Zoom e pan (R5)
-1. **Riposo**: immagine adattata allo schermo (mai ingrandita oltre il 100% se più piccola dello schermo), centrata su nero.
-2. **mouseDown**: passa al 100% mantenendo sotto il cursore lo stesso punto dell'immagine. Si mostra subito la versione adattata ingrandita (sfocata per un istante) e si sostituisce con quella a piena risoluzione appena decodificata (per i JPEG di solito < 100 ms; per i RAW si sviluppa con `CIRAWFilter` e si tiene in cache).
-3. **mouseDragged**: pan in stile FastStone, cioè la posizione del cursore sullo schermo corrisponde in proporzione alla posizione nell'immagine, così attraversando lo schermo si percorre tutta la foto senza dover "trascinare" più volte.
-4. **Rotellina con il tasto premuto**: cambia il livello di zoom (50%…400%) attorno al cursore.
-5. **mouseUp**: torna ad "adatta", con un'animazione breve.
+### Zoom and pan (R5)
+1. **Rest**: image fitted to the screen (never enlarged beyond 100% if smaller than the screen), centered on black.
+2. **mouseDown**: switches to 100% keeping the same image point under the cursor. The enlarged fitted version is shown immediately (briefly blurry) and is replaced by the full-resolution one as soon as it is decoded (usually < 100 ms for JPEG; RAW files are developed with `CIRAWFilter` and cached).
+3. **mouseDragged**: FastStone-style pan, i.e. the cursor position on screen maps proportionally to the position in the image, so crossing the screen covers the whole photo without having to "drag" several times.
+4. **Scroll wheel with the button held**: changes the zoom level (50%…400%) around the cursor.
+5. **mouseUp**: returns to "fit", with a short animation.
 
-> Da confermare: "tenendo premuto e scorrendo si zooma mentre si muove l'inquadratura". L'ho letto come trascinare per spostare a 100% e usare la rotellina per cambiare lo zoom. Si possono avere entrambe le cose.
+> To be confirmed: "hold and scroll to zoom while moving the view". I read it as dragging to pan at 100% and using the scroll wheel to change the zoom. Both can be supported.
 
-### Navigatore (R2)
-- Striscia alta circa 110 pt, semitrasparente sopra l'immagine; compare portando il mouse al bordo superiore (come in FastStone) oppure resta fissa con il tasto `T`.
-- Miniature caricate in modo lazy solo per le celle visibili, con cancellazione allo scorrimento: regge cartelle con migliaia di file.
-- La miniatura corrente è evidenziata e resta centrata.
+### Navigator (R2)
+- Strip about 110 pt tall, semi-transparent over the image; appears when the mouse reaches the top edge (as in FastStone) or stays fixed with the `T` key.
+- Thumbnails loaded lazily only for the visible cells, with cancellation while scrolling: handles folders with thousands of files.
+- The current thumbnail is highlighted and stays centered.
 
-### Pannello EXIF (R3)
-- Largo circa 320 pt, scorre da destra; si apre portando il mouse al bordo destro o con `I`.
-- Sezioni: File (percorso, peso, date di creazione e modifica, tipo), Immagine (pixel, profondità, profilo colore, orientamento), Scatto (corpo, obiettivo, focale e focale equivalente 35 mm, diaframma, tempo, ISO, compensazione, flash, modalità di misurazione), GPS, IPTC, e infine "Tutti i tag" grezzi.
+### EXIF panel (R3)
+- About 320 pt wide, slides in from the right; opens when the mouse reaches the right edge or with `I`.
+- Sections: File (path, size, creation and modification dates, type), Image (pixels, depth, color profile, orientation), Capture (body, lens, focal length and 35 mm equivalent, aperture, shutter speed, ISO, compensation, flash, metering mode), GPS, IPTC, and finally the raw "All tags".
 
 ### Overlay (R7)
-- Testo bianco su un riquadro nero al 45% di opacità, con angoli arrotondati; si sposta sotto la striscia quando questa è visibile; si nasconde/mostra con `F`.
-- Righe, ad esempio: `DSC_1234.NEF · 24,3 MB · NEF` / `6048 × 4024` / `12/10/2026 14:32:05` / `Nikon Z6 II · NIKKOR Z 24-70mm f/4 S` / `f/5.6 · 1/250 s · ISO 200`.
+- White text on a black box at 45% opacity, with rounded corners; moves below the strip when the strip is visible; hidden/shown with `F`.
+- Lines, for example: `DSC_1234.NEF · 24.3 MB · NEF` / `6048 × 4024` / `12/10/2026 14:32:05` / `Nikon Z6 II · NIKKOR Z 24-70mm f/4 S` / `f/5.6 · 1/250 s · ISO 200`.
 
-### Tastiera (v1)
-`→` `Spazio` successiva · `←` `Backspace` precedente · `Home`/`End` prima/ultima · `I` pannello EXIF · `T` navigatore · `F` overlay · `Esc` esci
+### Keyboard (v1)
+`→` `Space` next · `←` `Backspace` previous · `Home`/`End` first/last · `I` EXIF panel · `T` navigator · `F` overlay · `Esc` quit
 
-## 6. Prestazioni (lo scopo del prodotto)
+## 6. Performance (the purpose of the product)
 
-- Target: immagine successiva in < 50 ms se precaricata, < 150 ms a freddo per un JPEG da 24 MP; avvio a freddo dell'app in < 0,5 s.
-- Precarico corrente ± 2 nella direzione di navigazione; cancellazione dei task superati quando si scorre velocemente (tasto tenuto premuto).
-- Cache LRU con limite di memoria; la piena risoluzione si tiene solo per l'immagine corrente.
-- Orientamento EXIF applicato in fase di decodifica (`kCGImageSourceCreateThumbnailWithTransform`).
-- Gestione colore: si mantiene il profilo incorporato; Core Animation lo converte per il monitor (anche Display P3/HDR).
+- Target: next image in < 50 ms if preloaded, < 150 ms cold for a 24 MP JPEG; cold app launch in < 0.5 s.
+- Preload current ± 2 in the direction of navigation; cancellation of outdated tasks when scrolling fast (key held down).
+- LRU cache with a memory limit; full resolution is kept only for the current image.
+- EXIF orientation applied at decode time (`kCGImageSourceCreateThumbnailWithTransform`).
+- Color management: the embedded profile is kept; Core Animation converts it for the monitor (including Display P3/HDR).
 
-## 7. Tappe
+## 7. Milestones
 
-| Tappa | Contenuto | Esito verificabile |
-|-------|-----------|--------------------|
-| M1 Scheletro ✅ | Pacchetto SPM, `make-app.sh`, finestra nera a tutto schermo, apertura da Finder e da CLI, immagine adattata, frecce per navigare | `open -a ImagePir foto.jpg` mostra la foto e le frecce scorrono la cartella |
-| M2 Zoom/pan ✅ | Matematica di zoom e pan, piena risoluzione asincrona, rotellina | Clic e trascinamento esplorano un file da 45 MP senza scatti |
-| M3 Overlay ✅ | `MetadataReader`, `PhotoMetadata` e la sua formattazione, overlay | Dati corretti su JPEG, HEIC e RAW di prova |
-| M4 Navigatore ✅ | Striscia miniature lazy, auto-nascondi | Cartella di 2.000 file fluida (non ancora provata con 2.000 file) |
-| M5 Pannello EXIF ✅ | Pannello a scomparsa con tutte le sezioni | |
-| M6 Formati e prestazioni ✅ | RAW con `CIRAWFilter`, precarico, cache, misure con `os_signpost` | Target del §6 rispettati |
-| M7 Rifinitura ✅ | Icona, tipi di documento per "Apri con", gestione errori (file corrotti, cartella vuota, file cancellato) | `.app` pronta da usare ogni giorno |
-| M8 Zoom e barra ✅ | Pinch to zoom e pan a due dita, barra inferiore (preset di zoom, filtro RAW gemelli), nomi sotto le miniature | |
-| M9 Lingue ✅ | Interfaccia nella lingua di sistema con inglese di riserva; 15 lingue europee (`.lproj` nel bundle) | |
-| M10 Menu ✅ | Tasto Menu nella barra (o M): modale con sezioni a sinistra e contenuto a destra; impostazioni di visualizzazione (filtro RAW gemelli) e informazioni | |
+| Milestone | Content | Verifiable outcome |
+|-----------|---------|--------------------|
+| M1 Skeleton ✅ | SPM package, `make-app.sh`, black full-screen window, opening from Finder and CLI, fitted image, arrow keys to navigate | `open -a ImagePir photo.jpg` shows the photo and the arrows browse the folder |
+| M2 Zoom/pan ✅ | Zoom and pan math, asynchronous full resolution, scroll wheel | Click and drag explore a 45 MP file without stutter |
+| M3 Overlay ✅ | `MetadataReader`, `PhotoMetadata` and its formatting, overlay | Correct data on test JPEG, HEIC and RAW |
+| M4 Navigator ✅ | Lazy thumbnail strip, auto-hide | Smooth with a 2,000-file folder (not yet tried with 2,000 files) |
+| M5 EXIF panel ✅ | Auto-hiding panel with all the sections | |
+| M6 Formats and performance ✅ | RAW with `CIRAWFilter`, preload, cache, measurements with `os_signpost` | §6 targets met |
+| M7 Polish ✅ | Icon, document types for "Open With", error handling (corrupt files, empty folder, deleted file) | `.app` ready for daily use |
+| M8 Zoom and bar ✅ | Pinch to zoom and two-finger pan, bottom bar (zoom presets, RAW twin filter), names under the thumbnails | |
+| M9 Languages ✅ | Interface in the system language with English fallback; 15 European languages (`.lproj` in the bundle) | |
+| M10 Menu ✅ | Menu button in the bar (or M): modal with sections on the left and content on the right; display settings (RAW twin filter) and about | |
+| M11 Updates ✅ | Check for the latest GitHub release (once a day or on request) and verified download of the zip, in the Updates section of the menu | A 1.0.2 copy finds, downloads and shows 1.0.3 in the Finder |
 
-### Misure dopo M6 (MacBook, file letti dal disco foto, cache calda)
+### Measurements after M6 (MacBook, files read from the photo disk, warm cache)
 
-| File | Prima immagine a schermo | Nitida a schermo intero | Piena risoluzione |
-|------|--------------------------|-------------------------|-------------------|
-| Sony A7R IV ARW (61 MP, anteprima incorporata 1616 px) | ~25 ms (anteprima) | ~600 ms (Core Image) | ~1,15 s |
-| Nikon Z6 III NEF (24 MP, anteprima a piena risoluzione) | ~150 ms | uguale | ~80 ms |
-| Canon R7 CR3 (32 MP, anteprima a piena risoluzione) | ~90 ms | uguale | ~105 ms |
-| JPEG 36 MP | ~205 ms | uguale | ~125 ms |
+| File | First image on screen | Sharp at full screen | Full resolution |
+|------|-----------------------|----------------------|-----------------|
+| Sony A7R IV ARW (61 MP, embedded preview 1616 px) | ~25 ms (preview) | ~600 ms (Core Image) | ~1.15 s |
+| Nikon Z6 III NEF (24 MP, full-resolution preview) | ~150 ms | same | ~80 ms |
+| Canon R7 CR3 (32 MP, full-resolution preview) | ~90 ms | same | ~105 ms |
+| 36 MP JPEG | ~205 ms | same | ~125 ms |
 
-Con il precaricamento (due foto nella direzione di marcia e una indietro) la foto successiva di solito è già pronta quando si preme il tasto. Il primo file letto a freddo dal disco può richiedere qualche secondo: dipende dal disco, non dalla decodifica.
+With preloading (two photos in the direction of travel and one behind) the next photo is usually already ready when you press the key. The first file read cold from disk can take a few seconds: it depends on the disk, not on the decoding.
 
-## 8. Test
+## 8. Tests
 
-- **Unità** (Swift Testing): formattazione EXIF (tempi frazionari, diaframmi, date con fuso orario), ordinamento naturale (`IMG_2` prima di `IMG_10`), matematica di zoom/pan (punto sotto il cursore invariato, limiti ai bordi).
-- **Campioni**: una cartella `TestImages/` locale (non versionata) con un file per formato, incluso almeno un RAW per marca.
-- **Manuali**: monitor Retina ed esterno, cartella enorme, immagini più piccole dello schermo, panorami molto larghi, foto verticali con orientamento EXIF.
+- **Unit** (Swift Testing): EXIF formatting (fractional shutter speeds, apertures, dates with time zone), natural sort order (`IMG_2` before `IMG_10`), zoom/pan math (point under the cursor unchanged, edge limits).
+- **Samples**: a local, unversioned `TestImages/` folder with one file per format, including at least one RAW per brand.
+- **Manual**: Retina and external monitor, huge folder, images smaller than the screen, very wide panoramas, portrait photos with EXIF orientation.
 
-## 9. Punti aperti
+## 9. Open points
 
-1. Va bene macOS 14 come sistema minimo?
-2. Il navigatore deve essere sempre visibile o comparire al bordo come in FastStone (proposta)?
-3. La rotellina **senza** tasto premuto deve passare alla foto successiva (come FastStone) o zoomare?
-4. Fuori dalla v1, ma da tenere presenti nell'architettura: cestino/rinomina, rotazione senza perdita, presentazione, confronto affiancato, ordinamento per data, filtri.
+1. Is macOS 14 acceptable as the minimum system?
+2. Should the navigator always be visible or appear at the edge as in FastStone (proposal)?
+3. Should the scroll wheel **without** the button held go to the next photo (as in FastStone) or zoom?
+4. Out of scope for v1, but to keep in mind in the architecture: trash/rename, lossless rotation, slideshow, side-by-side comparison, sorting by date, filters.

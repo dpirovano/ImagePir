@@ -207,7 +207,11 @@ final class ImageCanvasView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         guard loaded != nil, !ignoresGestures else { return }
-        cursor = convert(event.locationInWindow, from: nil)
+        let point = convert(event.locationInWindow, from: nil)
+        // Clicks that a bar or panel doesn't use travel up to here, but their mouse-up
+        // doesn't: the photo would stay stuck in the held zoom.
+        guard hitTest(superview.map { convert(point, to: $0) } ?? point) === self else { return }
+        cursor = point
         zoomState = .held(zoom: 1)
         useFullResolution()
         updateMagnificationFilter()

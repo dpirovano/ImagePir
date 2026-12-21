@@ -1,107 +1,125 @@
 # ImagePir
 
-Visualizzatore di immagini per macOS, veloce e a schermo intero, ispirato a FastStone Image Viewer.
-Piano e architettura: [docs/PIANO.md](docs/PIANO.md).
+A fast, full-screen image viewer for macOS, inspired by FastStone Image Viewer.
+Plan and architecture: [docs/PIANO.md](docs/PIANO.md) (in English).
 
-## Requisiti
+## Requirements
 
-- macOS 14 o successivo
-- Swift 6 (bastano i Command Line Tools: `xcode-select --install`)
+- macOS 14 or later
+- Swift 6 (the Command Line Tools are enough: `xcode-select --install`)
 
-## Compilare e avviare
-
-```bash
-scripts/make-app.sh            # crea build/ImagePir.app (release, universale Apple Silicon + Intel)
-open -a build/ImagePir.app ~/Pictures/foto.jpg
-```
-
-L'app è un binario universale: lo script compila una volta per `arm64` e una per `x86_64` (bastano i Command Line Tools) e le unisce con `lipo`. Per compilare solo per il Mac in uso, più in fretta: `IMAGEPIR_ARCHS=arm64 scripts/make-app.sh`.
-
-Senza argomenti l'app chiede una foto o una cartella. Dopo la prima compilazione ImagePir compare in Finder → clic destro → "Apri con".
-
-ImagePir tiene d'occhio la cartella aperta: se aggiungi, cancelli o rinomini file, o se un programma salva sopra la foto che stai guardando, la vista si aggiorna da sola.
-
-Alla prima apertura di una foto in Scrivania, Documenti, Download, su un disco esterno o di rete, macOS chiede il permesso di leggere la cartella. Siccome l'app è firmata solo localmente, la richiesta può ripresentarsi dopo ogni nuova compilazione. Se neghi il permesso, ImagePir mostra solo il file aperto.
-
-L'icona si rigenera con `swift scripts/make-icon.swift` (scrive `Resources/AppIcon.icns`).
+## Build and run
 
 ```bash
-swift test --scratch-path ~/Library/Caches/ImagePir/build   # test unitari
+scripts/make-app.sh            # creates build/ImagePir.app (release, universal Apple Silicon + Intel)
+open -a build/ImagePir.app ~/Pictures/photo.jpg
 ```
 
-Il progetto sta in una cartella sincronizzata da iCloud: per questo la compilazione usa una cartella fuori dal progetto (`~/Library/Caches/ImagePir/build`), altrimenti iCloud aggiunge attributi ai file che fanno fallire la firma.
+The app is a universal binary: the script builds once for `arm64` and once for `x86_64` (the Command Line Tools are enough) and merges them with `lipo`. To build only for the Mac you are using, which is faster: `IMAGEPIR_ARCHS=arm64 scripts/make-app.sh`.
 
-I test sui RAW girano solo se `IMAGEPIR_TEST_IMAGES` indica una cartella con file RAW (anche solo link simbolici: i RAW non stanno nel repository):
+With no arguments the app asks for a photo or a folder. After the first build ImagePir shows up in Finder → right click → "Open With".
+
+ImagePir watches the open folder: if you add, delete or rename files, or if another program saves over the photo you are looking at, the view updates by itself.
+
+The first time you open a photo in Desktop, Documents, Downloads, or on an external or network disk, macOS asks for permission to read the folder. Because the app is only signed locally, the prompt may come back after every new build. If you deny permission, ImagePir shows only the file you opened.
+
+The icon is regenerated with `swift scripts/make-icon.swift` (writes `Resources/AppIcon.icns`).
 
 ```bash
-IMAGEPIR_TEST_IMAGES=~/percorso/cartella-raw swift test --scratch-path ~/Library/Caches/ImagePir/build
+swift test --scratch-path ~/Library/Caches/ImagePir/build   # unit tests
 ```
 
-Per i tempi di caricamento, Instruments → Points of Interest / os_signpost mostra gli intervalli "decode" e "full resolution" (sottosistema `io.github.dpirovano.ImagePir`).
+The project lives in a folder synced by iCloud, so the build uses a folder outside the project (`~/Library/Caches/ImagePir/build`); otherwise iCloud adds attributes to the files that make code signing fail.
 
-Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found" su tutti i file, di solito c'è un normale errore di compilazione nascosto tra quei messaggi: filtrali (`swift test … 2>&1 | grep error: | grep -v TestingMacros`) per trovarlo. Sono stati segnalati anche crash del plugin con `@Test(arguments:)` usato con tuple, quindi meglio un ciclo `for` dentro un test normale.
+The RAW tests run only if `IMAGEPIR_TEST_IMAGES` points to a folder with RAW files (symbolic links are fine: RAW files are not stored in the repository):
+
+```bash
+IMAGEPIR_TEST_IMAGES=~/path/to/raw-folder swift test --scratch-path ~/Library/Caches/ImagePir/build
+```
+
+For load times, Instruments → Points of Interest / os_signpost shows the "decode" and "full resolution" intervals (subsystem `io.github.dpirovano.ImagePir`).
+
+If building the tests reports "plugin for module 'TestingMacros' not found" on every file, there is usually an ordinary compile error hidden among those messages: filter them out (`swift test … 2>&1 | grep error: | grep -v TestingMacros`) to find it. Crashes of the plugin have also been reported with `@Test(arguments:)` used with tuples, so prefer a `for` loop inside a regular test.
 
 ## Mouse
 
-| Gesto | Azione |
-|-------|--------|
-| Tieni premuto il tasto sinistro | zoom al 100% sul punto cliccato |
-| Tieni premuto e muovi | sposta l'inquadratura: da un bordo all'altro della foto adattata percorri tutta l'immagine |
-| Tieni premuto e rotellina | cambia lo zoom (dalla foto adattata fino all'800%) |
-| Rilascia | torna ad adatta allo schermo |
-| Rotellina | foto successiva / precedente |
-| Pinch sul trackpad | zoom libero attorno alle dita; lo zoom resta finché non lo cambi (sotto la foto adattata torna ad adatta allo schermo) |
-| Due dita da zoomato | sposta l'immagine |
-| Mouse al bordo superiore | mostra la striscia di miniature con il nome di ogni file (clic per aprire, rotellina per scorrerla) |
-| Mouse al bordo inferiore | mostra la barra in basso: Reset zoom, Adatta, 100%, 200%, zoom attuale e il tasto Menu |
-| Mouse al bordo destro | mostra il pannello EXIF (file, immagine, scatto, posizione, IPTC, tutti i tag) |
+| Gesture | Action |
+|---------|--------|
+| Hold the left button | zoom to 100% on the clicked point |
+| Hold and move | pan the view: from one edge of the fitted photo to the other you cover the whole image |
+| Hold and scroll wheel | change the zoom (from fit-to-screen up to 800%) |
+| Release | back to fit-to-screen |
+| Scroll wheel | next / previous photo |
+| Trackpad pinch | free zoom around your fingers; the zoom stays until you change it (below the fitted view it returns to fit-to-screen) |
+| Two fingers when zoomed | pan the image |
+| Mouse at the top edge | shows the thumbnail strip with each file's name (click to open, scroll wheel to scroll it) |
+| Mouse at the bottom edge | shows the bottom bar: Reset zoom, Fit, 100%, 200%, current zoom and the Menu button |
+| Mouse at the right edge | shows the EXIF panel (file, image, capture, location, IPTC, all tags) |
 
-## Tasti
+## Keys
 
-| Tasto | Azione |
-|-------|--------|
-| → ↓ Spazio PagGiù | foto successiva |
-| ← ↑ Backspace PagSu | foto precedente |
-| Home / Fine | prima / ultima |
-| F | mostra / nasconde le informazioni in alto a sinistra |
-| T | tiene fissa / libera la striscia di miniature |
-| I | tiene fisso / libera il pannello EXIF a destra |
-| B | tiene fissa / libera la barra in basso |
-| M | apre / chiude il menu |
-| ⌘O | apri |
-| Esc | chiude il menu se è aperto, altrimenti esce |
-| ⌘Q | esci |
+| Key | Action |
+|-----|--------|
+| → ↓ Space Page Down | next photo |
+| ← ↑ Backspace Page Up | previous photo |
+| Home / End | first / last |
+| F | show / hide the info overlay at the top left |
+| T | pin / unpin the thumbnail strip |
+| I | pin / unpin the EXIF panel on the right |
+| B | pin / unpin the bottom bar |
+| M | open / close the menu |
+| ⌘O | open |
+| Esc | closes the menu if it is open, otherwise quits |
+| ⌘Q | quit |
 
 ## Menu
 
-Si apre dal tasto Menu nella barra in basso o con M; si chiude con ✕, Esc, M o un clic fuori dal riquadro.
+Opens from the Menu button in the bottom bar or with M; closes with ✕, Esc, M or a click outside the box.
 
-- **Impostazioni di visualizzazione**: casella "Apri RAW con JPG gemello" (se tolta, scorrendo la cartella i RAW con un JPG o HEIC dello stesso nome vengono saltati).
-- **Informazioni**: versione, licenza, codice sorgente e contatto.
+- **Display settings**: "Open RAW with JPEG twin" checkbox (when unchecked, browsing the folder skips RAW files that have a JPEG or HEIC with the same name).
+- **Updates**: automatic check (on by default, can be turned off), "Check now" and download of the new version.
+- **About**: version, license, source code and contact.
 
-Per aggiungere una sezione: un caso in `MenuSection` e la sua vista in `MenuView` (`Sources/ImagePir/UI/MenuView.swift`).
+To add a section: a case in `MenuSection` and its view in `MenuView` (`Sources/ImagePir/UI/MenuView.swift`).
 
-## Lingue
+## Languages
 
-ImagePir usa la lingua di macOS (Impostazioni di Sistema › Generali › Lingua e zona, anche per singola app) e, se non è tra quelle disponibili, l'inglese. Lingue incluse: inglese, italiano, francese, tedesco, spagnolo, portoghese, olandese, polacco, svedese, danese, norvegese, finlandese, ceco, greco, ucraino.
+ImagePir uses the macOS language (System Settings › General › Language & Region, also per app) and, if it is not among the available ones, English. Included languages: English, Italian, French, German, Spanish, Portuguese, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Greek, Ukrainian.
 
-Le traduzioni sono in `Resources/<lingua>.lproj/` (`Localizable.strings` per l'interfaccia, `InfoPlist.strings` per i testi dei permessi); le chiavi sono il testo inglese. Per provare un'altra lingua senza cambiare quella del sistema:
+The translations are in `Resources/<language>.lproj/` (`Localizable.strings` for the interface, `InfoPlist.strings` for the permission texts); the keys are the English text. To try another language without changing the system one:
 
 ```bash
 open -n build/ImagePir.app --args -AppleLanguages '(de)'
 ```
 
-## Pubblicare una nuova versione
+## Updates
 
-1. Aggiorna `CFBundleShortVersionString` (e incrementa `CFBundleVersion`) in `Resources/Info.plist`.
-2. Aggiungi in cima a [CHANGELOG.md](CHANGELOG.md) la sezione `## [x.y.z] - data`.
-3. `scripts/make-release.sh` → in `dist/x.y.z/` trovi lo zip (app + `LICENSE.txt`), il file `.sha256` e `release-notes.md`.
-4. Crea il tag `vx.y.z` e la release su GitHub con quei file (vedi le note di rilascio).
+At most once a day, shortly after launch, ImagePir asks GitHub for the latest release. If it is newer, the menu opens on the Updates section, with buttons to download it, be reminded later or skip that version; otherwise nothing is shown. The downloaded zip replaces the old app by hand.
 
-## Licenza
+The logic is in `Sources/ImagePir/Update/`; the interface (`UI/UpdatesView.swift`) uses only `UpdateController`:
 
-ImagePir è software libero: puoi ridistribuirlo e/o modificarlo secondo i termini della
-GNU General Public License versione 3 pubblicata dalla Free Software Foundation.
-È distribuito nella speranza che sia utile, ma **senza alcuna garanzia**. Testo completo in [LICENSE](LICENSE).
+- `checkAutomaticallyIfDue()` at launch: at most one check a day, silently; if there is a version to offer it calls `onUpdateFound`.
+- `checkNow()` from the menu: the outcome, whatever it is, arrives in `state`, which SwiftUI observes.
+- `download(_:)` downloads the zip to Downloads, verifies its SHA-256 and shows it in the Finder; if the release has no verifiable zip it opens the page on GitHub.
+- `skip(_:)` ignores a version; `checksAutomatically` is the preference (on if not set).
 
-© 2026 Daniele Pirovano · contatto: imagepir@alpenglow.it
+The test against the real GitHub runs only on request:
+
+```bash
+IMAGEPIR_TEST_NETWORK=1 swift test --filter UpdateTests --scratch-path ~/Library/Caches/ImagePir/build
+```
+
+## Publishing a new version
+
+1. Update `CFBundleShortVersionString` (and increment `CFBundleVersion`) in `Resources/Info.plist`.
+2. Add the `## [x.y.z] - date` section at the top of [CHANGELOG.md](CHANGELOG.md).
+3. `scripts/make-release.sh` → in `dist/x.y.z/` you get the zip (app + `LICENSE.txt`), the `.sha256` file and `release-notes.md`.
+4. Create a **draft** release on GitHub with the tag `vx.y.z`, upload those files and only then publish it: the update check looks for `ImagePir-x.y.z.zip` as soon as the release is visible. Do not change the form of the tag or the name of the zip.
+
+## License
+
+ImagePir is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License version 3 as published by the Free Software Foundation.
+It is distributed in the hope that it will be useful, but **without any warranty**. Full text in [LICENSE](LICENSE).
+
+© 2026 Daniele Pirovano · contact: imagepir@alpenglow.it

@@ -3,6 +3,16 @@
 All notable changes to ImagePir. Versions follow `MAJOR.MINOR.PATCH`.
 Each section below is used as-is for the GitHub release notes (see `scripts/make-release.sh`).
 
+## [1.1.0] - 2026-12-21
+
+- Updates: once a day ImagePir asks GitHub whether there is a new version and offers to download it.
+  The download is verified and shown in the Finder. You can turn the automatic check off, check
+  whenever you like, or skip a version from Menu › Updates.
+- New menu (Menu button in the bottom bar, or press M) with display settings, updates and
+  information about the app.
+- Fixed: a click on an empty part of the bottom bar no longer zooms the photo and leaves it stuck,
+  which made the zoom buttons stop responding.
+
 ## [1.0.3] - 2026-12-11
 
 - Universal app: runs natively on both Apple Silicon and Intel Macs.

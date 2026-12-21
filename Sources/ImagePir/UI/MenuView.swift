@@ -6,6 +6,7 @@ import SwiftUI
 /// its view in `MenuView.content`.
 enum MenuSection: CaseIterable, Identifiable {
     case display
+    case updates
     case about
 
     var id: Self { self }
@@ -13,6 +14,7 @@ enum MenuSection: CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .display: loc("Display settings")
+        case .updates: loc("Updates")
         case .about: loc("About")
         }
     }
@@ -20,6 +22,7 @@ enum MenuSection: CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .display: "photo"
+        case .updates: "arrow.down.circle"
         case .about: "info.circle"
         }
     }
@@ -31,9 +34,14 @@ final class MenuModel {
     var section = MenuSection.display
     /// When false, RAW files with a JPEG/HEIC twin are skipped while browsing.
     var opensRawTwins = true
+    let updates: UpdateController
 
     @ObservationIgnored var onOpensRawTwinsChange: ((Bool) -> Void)?
     @ObservationIgnored var onClose: (() -> Void)?
+
+    init(updates: UpdateController) {
+        self.updates = updates
+    }
 }
 
 /// Modal menu over the photo: section titles on the left, the chosen section on the right.
@@ -113,6 +121,7 @@ struct MenuView: View {
     @ViewBuilder private var content: some View {
         switch model.section {
         case .display: DisplaySettingsView(model: model)
+        case .updates: UpdatesView(updates: model.updates) { model.onClose?() }
         case .about: AboutView()
         }
     }

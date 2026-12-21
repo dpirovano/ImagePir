@@ -35,7 +35,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private var isBottomBarPinned = UserDefaults.standard.bool(forKey: "BottomBarPinned") {
         didSet { UserDefaults.standard.set(isBottomBarPinned, forKey: "BottomBarPinned") }
     }
-    private let menuModel = MenuModel()
+    private let menuModel: MenuModel
     private var menuHost: NSView!
     private var isMenuOpen: Bool { !menuHost.isHidden }
     /// Whether RAW files with a JPEG/HEIC twin are shown while browsing (remembered between launches).
@@ -55,7 +55,8 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
 
     var hasContent: Bool { folder != nil }
 
-    init() {
+    init(updates: UpdateController) {
+        menuModel = MenuModel(updates: updates)
         let screen = Self.screenUnderMouse()
         let window = FullScreenWindow(
             contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -143,6 +144,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         bottomBar.onMenu = { [weak self] in self?.setMenuOpen(true) }
         menuModel.onClose = { [weak self] in self?.setMenuOpen(false) }
         menuModel.onOpensRawTwinsChange = { [weak self] opens in self?.setOpensRawTwins(opens) }
+        updates.onUpdateFound = { [weak self] _ in self?.proposeUpdate() }
         strip.onSelect = { [weak self] index in
             guard let self else { return }
             self.navigate { $0.move(to: index) }
@@ -452,6 +454,14 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         window.makeFirstResponder(canvas)
         // The mouse may have left the edge panels while they were covered.
         if !open { mouseMoved(to: canvas.convert(window.mouseLocationOutsideOfEventStream, from: nil)) }
+    }
+
+    /// An automatic check found a new version: show it, unless the menu is already in use
+    /// (its Updates section has it anyway).
+    private func proposeUpdate() {
+        guard hasContent, !isMenuOpen else { return }
+        menuModel.section = .updates
+        setMenuOpen(true)
     }
 
     // MARK: EXIF panel
