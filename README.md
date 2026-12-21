@@ -53,7 +53,7 @@ Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found
 | Pinch sul trackpad | zoom libero attorno alle dita; lo zoom resta finché non lo cambi (sotto la foto adattata torna ad adatta allo schermo) |
 | Due dita da zoomato | sposta l'immagine |
 | Mouse al bordo superiore | mostra la striscia di miniature con il nome di ogni file (clic per aprire, rotellina per scorrerla) |
-| Mouse al bordo inferiore | mostra la barra in basso: Reset zoom, Adatta, 100%, 200%, zoom attuale e la casella "Apri RAW con JPG gemello" (se tolta, scorrendo la cartella i RAW con un JPG o HEIC dello stesso nome vengono saltati) |
+| Mouse al bordo inferiore | mostra la barra in basso: Reset zoom, Adatta, 100%, 200%, zoom attuale e il tasto Menu |
 | Mouse al bordo destro | mostra il pannello EXIF (file, immagine, scatto, posizione, IPTC, tutti i tag) |
 
 ## Tasti
@@ -67,8 +67,19 @@ Se la compilazione dei test riporta "plugin for module 'TestingMacros' not found
 | T | tiene fissa / libera la striscia di miniature |
 | I | tiene fisso / libera il pannello EXIF a destra |
 | B | tiene fissa / libera la barra in basso |
+| M | apre / chiude il menu |
 | ⌘O | apri |
-| Esc, ⌘Q | esci |
+| Esc | chiude il menu se è aperto, altrimenti esce |
+| ⌘Q | esci |
+
+## Menu
+
+Si apre dal tasto Menu nella barra in basso o con M; si chiude con ✕, Esc, M o un clic fuori dal riquadro.
+
+- **Impostazioni di visualizzazione**: casella "Apri RAW con JPG gemello" (se tolta, scorrendo la cartella i RAW con un JPG o HEIC dello stesso nome vengono saltati).
+- **Informazioni**: versione, licenza, codice sorgente e contatto.
+
+Per aggiungere una sezione: un caso in `MenuSection` e la sua vista in `MenuView` (`Sources/ImagePir/UI/MenuView.swift`).
 
 ## Lingue
 

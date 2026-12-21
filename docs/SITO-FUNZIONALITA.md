@@ -90,7 +90,9 @@ Tutti i formati che il Mac sa leggere, tra cui:
 
 ### 4.7 Barra inferiore
 - Compare al bordo basso dello schermo; **tasto B** per fissarla.
-- Contiene i controlli di zoom e l'opzione **"Apri RAW con JPG gemello"**: se la disattivi, scorrendo la cartella i RAW che hanno un JPG o HEIC con lo stesso nome vengono saltati — utile per chi scatta RAW+JPEG e non vuole vedere ogni foto due volte.
+- Contiene i controlli di zoom e il tasto **Menu** (anche **tasto M**), che apre un riquadro con le sezioni a sinistra e il contenuto a destra.
+- **Menu › Impostazioni di visualizzazione:** opzione **"Apri RAW con JPG gemello"**: se la disattivi, scorrendo la cartella i RAW che hanno un JPG o HEIC con lo stesso nome vengono saltati — utile per chi scatta RAW+JPEG e non vuole vedere ogni foto due volte.
+- **Menu › Informazioni:** versione, licenza, codice sorgente e contatto.
 
 ### 4.8 Lingue
 L'interfaccia segue **automaticamente la lingua di macOS** (inglese se la lingua non è disponibile). **15 lingue:** inglese, italiano, francese, tedesco, spagnolo, portoghese, olandese, polacco, svedese, danese, norvegese, finlandese, ceco, greco, ucraino.
@@ -131,7 +133,7 @@ Come ci riesce (per la sezione "tecnologia", linguaggio semplice):
 | Pinch (trackpad) | zoom libero |
 | Due dita (da zoomato) | sposta l'immagine |
 | Mouse al bordo **superiore** | striscia di miniature |
-| Mouse al bordo **inferiore** | barra dello zoom |
+| Mouse al bordo **inferiore** | barra dello zoom e tasto Menu |
 | Mouse al bordo **destro** | pannello EXIF |
 
 ### Tastiera
@@ -144,8 +146,10 @@ Come ci riesce (per la sezione "tecnologia", linguaggio semplice):
 | T | fissa/libera la striscia di miniature |
 | I | fissa/libera il pannello EXIF |
 | B | fissa/libera la barra inferiore |
+| M | apre/chiude il menu |
 | ⌘O | apri foto o cartella |
-| Esc, ⌘Q | esci |
+| Esc | chiude il menu se è aperto, altrimenti esce |
+| ⌘Q | esci |
 
 ## 6. Requisiti tecnici
 - **macOS 14 (Sonoma) o successivo.**
@@ -186,7 +190,7 @@ Una pagina principale (one-page) + pagine di supporto:
 - *Funziona con i RAW della mia fotocamera?* Con quelli supportati da macOS; testati Sony, Nikon, Canon.
 - *Perché macOS mi avvisa all'apertura?* (dipende dalla scelta di distribuzione, sezione 7)
 - *Funziona su Windows/iPhone?* No, solo Mac.
-- *Come passo da un RAW al JPG gemello?* Opzione nella barra inferiore.
+- *Come passo da un RAW al JPG gemello?* Opzione in Menu › Impostazioni di visualizzazione.
 - *Raccoglie dati?* No.
 
 ### Tono e stile

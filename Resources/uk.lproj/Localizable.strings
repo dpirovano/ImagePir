@@ -14,6 +14,15 @@
 "Fit" = "Припасувати";
 "Open RAW with JPEG twin" = "Відкривати RAW із двійником JPEG";
 "When off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name" = "Якщо вимкнено, під час перегляду папки пропускаються файли RAW, для яких є JPEG або HEIC з тією ж назвою";
+"Menu" = "Меню";
+"Display settings" = "Параметри перегляду";
+"About" = "Про програму";
+"Version %@" = "Версія %@";
+"Fast, full-screen image viewer for macOS" = "Швидкий повноекранний переглядач зображень для macOS";
+"Free software under the GNU GPL v3, with no warranty" = "Вільне програмне забезпечення за ліцензією GNU GPL v3, без жодних гарантій";
+"License" = "Ліцензія";
+"Source code" = "Вихідний код";
+"Contact" = "Контакт";
 "ALL TAGS (%lld)" = "УСІ ТЕГИ (%lld)";
 "Name" = "Назва";
 "Folder" = "Папка";

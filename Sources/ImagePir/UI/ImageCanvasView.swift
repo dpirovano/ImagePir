@@ -34,6 +34,10 @@ final class ImageCanvasView: NSView {
 
     static let maxZoom: CGFloat = 8
 
+    /// While the menu covers the photo: clicks, wheel and pinches that its views don't use
+    /// travel up to the canvas, and must not move or zoom the photo.
+    var ignoresGestures = false
+
     /// Key presses not handled by the canvas are forwarded here.
     var onKeyDown: ((NSEvent) -> Bool)?
     /// The wheel asked for the next (`true`) or previous (`false`) image.
@@ -202,7 +206,7 @@ final class ImageCanvasView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard loaded != nil else { return }
+        guard loaded != nil, !ignoresGestures else { return }
         cursor = convert(event.locationInWindow, from: nil)
         zoomState = .held(zoom: 1)
         useFullResolution()
@@ -222,6 +226,7 @@ final class ImageCanvasView: NSView {
     }
 
     override func scrollWheel(with event: NSEvent) {
+        guard !ignoresGestures else { return }
         if case .free = zoomState, event.hasPreciseScrollingDeltas {
             // Two fingers move the zoomed image, following the system's scroll direction.
             scrollGestureConsumed = true // the rest of this gesture must not change photo
@@ -238,7 +243,7 @@ final class ImageCanvasView: NSView {
     }
 
     override func magnify(with event: NSEvent) {
-        guard !isHeldZoom else { return }
+        guard !isHeldZoom, !ignoresGestures else { return }
         zoom(by: 1 + event.magnification, around: convert(event.locationInWindow, from: nil))
     }
 

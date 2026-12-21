@@ -14,6 +14,15 @@
 "Fit" = "Tilpas";
 "Open RAW with JPEG twin" = "Åbn RAW med JPEG-tvilling";
 "When off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name" = "Når slået fra, springes RAW-filer med en JPEG eller HEIC med samme navn over, når du bladrer i mappen";
+"Menu" = "Menu";
+"Display settings" = "Visningsindstillinger";
+"About" = "Om";
+"Version %@" = "Version %@";
+"Fast, full-screen image viewer for macOS" = "Hurtig billedfremviser i fuld skærm til macOS";
+"Free software under the GNU GPL v3, with no warranty" = "Fri software under GNU GPL v3, uden nogen garanti";
+"License" = "Licens";
+"Source code" = "Kildekode";
+"Contact" = "Kontakt";
 "ALL TAGS (%lld)" = "ALLE TAGS (%lld)";
 "Name" = "Navn";
 "Folder" = "Mappe";

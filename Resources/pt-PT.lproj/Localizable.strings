@@ -14,6 +14,15 @@
 "Fit" = "Ajustar";
 "Open RAW with JPEG twin" = "Abrir RAW com JPEG gémeo";
 "When off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name" = "Se desativado, ao percorrer a pasta são ignorados os RAW que têm um JPEG ou HEIC com o mesmo nome";
+"Menu" = "Menu";
+"Display settings" = "Definições de visualização";
+"About" = "Acerca";
+"Version %@" = "Versão %@";
+"Fast, full-screen image viewer for macOS" = "Visualizador de imagens rápido e em ecrã completo para macOS";
+"Free software under the GNU GPL v3, with no warranty" = "Software livre sob a licença GNU GPL v3, sem qualquer garantia";
+"License" = "Licença";
+"Source code" = "Código-fonte";
+"Contact" = "Contacto";
 "ALL TAGS (%lld)" = "TODAS AS ETIQUETAS (%lld)";
 "Name" = "Nome";
 "Folder" = "Pasta";

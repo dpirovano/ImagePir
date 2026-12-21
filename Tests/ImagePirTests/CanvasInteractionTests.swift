@@ -47,6 +47,19 @@ import Testing
         #expect(abs(before - after) < 0.001)
     }
 
+    @Test func ignoresGesturesWhileTheMenuIsOpen() {
+        var navigations = 0
+        canvas.onNavigate = { _ in navigations += 1 }
+        canvas.ignoresGestures = true
+        canvas.mouseDown(with: mouse(.leftMouseDown, CGPoint(x: 400, y: 300)))
+        canvas.scrollWheel(with: wheel(lines: -1))
+        #expect(!canvas.isZoomed)
+        #expect(navigations == 0)
+        canvas.ignoresGestures = false
+        canvas.scrollWheel(with: wheel(lines: -1))
+        #expect(navigations == 1)
+    }
+
     @Test func dragPansAndReleaseReturnsToFit() {
         canvas.mouseDown(with: mouse(.leftMouseDown, CGPoint(x: 756, y: 491)))
         canvas.mouseDragged(with: mouse(.leftMouseDragged, .zero))

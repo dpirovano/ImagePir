@@ -118,6 +118,7 @@ Flusso: `AppDelegate` riceve l'URL → `FolderModel` scansiona la cartella e pos
 | M7 Rifinitura ✅ | Icona, tipi di documento per "Apri con", gestione errori (file corrotti, cartella vuota, file cancellato) | `.app` pronta da usare ogni giorno |
 | M8 Zoom e barra ✅ | Pinch to zoom e pan a due dita, barra inferiore (preset di zoom, filtro RAW gemelli), nomi sotto le miniature | |
 | M9 Lingue ✅ | Interfaccia nella lingua di sistema con inglese di riserva; 15 lingue europee (`.lproj` nel bundle) | |
+| M10 Menu ✅ | Tasto Menu nella barra (o M): modale con sezioni a sinistra e contenuto a destra; impostazioni di visualizzazione (filtro RAW gemelli) e informazioni | |
 
 ### Misure dopo M6 (MacBook, file letti dal disco foto, cache calda)
 

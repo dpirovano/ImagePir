@@ -14,6 +14,15 @@
 "Fit" = "Προσαρμογή";
 "Open RAW with JPEG twin" = "Άνοιγμα RAW με δίδυμο JPEG";
 "When off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name" = "Όταν είναι απενεργοποιημένο, κατά την περιήγηση στον φάκελο παραλείπονται τα αρχεία RAW που έχουν JPEG ή HEIC με το ίδιο όνομα";
+"Menu" = "Μενού";
+"Display settings" = "Ρυθμίσεις προβολής";
+"About" = "Πληροφορίες";
+"Version %@" = "Έκδοση %@";
+"Fast, full-screen image viewer for macOS" = "Γρήγορη προβολή εικόνων σε πλήρη οθόνη για macOS";
+"Free software under the GNU GPL v3, with no warranty" = "Ελεύθερο λογισμικό με άδεια GNU GPL v3, χωρίς καμία εγγύηση";
+"License" = "Άδεια χρήσης";
+"Source code" = "Πηγαίος κώδικας";
+"Contact" = "Επικοινωνία";
 "ALL TAGS (%lld)" = "ΟΛΕΣ ΟΙ ΕΤΙΚΕΤΕΣ (%lld)";
 "Name" = "Όνομα";
 "Folder" = "Φάκελος";

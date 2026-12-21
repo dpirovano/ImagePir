@@ -35,6 +35,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private var isBottomBarPinned = UserDefaults.standard.bool(forKey: "BottomBarPinned") {
         didSet { UserDefaults.standard.set(isBottomBarPinned, forKey: "BottomBarPinned") }
     }
+    private let menuModel = MenuModel()
+    private var menuHost: NSView!
+    private var isMenuOpen: Bool { !menuHost.isHidden }
     /// Whether RAW files with a JPEG/HEIC twin are shown while browsing (remembered between launches).
     private var opensRawTwins = UserDefaults.standard.object(forKey: "OpensRawTwins") as? Bool ?? true {
         didSet { UserDefaults.standard.set(opensRawTwins, forKey: "OpensRawTwins") }
@@ -112,7 +115,16 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         ])
         barView.isHidden = true
         bottomBarHost = barView
-        bottomBar.opensRawTwins = opensRawTwins
+
+        // Last, so it covers everything else.
+        let menuView = NonFocusingHostingView(rootView: MenuView(model: menuModel))
+        menuView.sizingOptions = []
+        menuView.frame = canvas.bounds
+        menuView.autoresizingMask = [.width, .height]
+        menuView.isHidden = true
+        canvas.addSubview(menuView)
+        menuHost = menuView
+        menuModel.opensRawTwins = opensRawTwins
 
         super.init(window: window)
         window.delegate = self
@@ -128,7 +140,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
             self.canvas.setZoom(zoom)
             self.window?.makeFirstResponder(self.canvas)
         }
-        bottomBar.onOpensRawTwinsChange = { [weak self] opens in self?.setOpensRawTwins(opens) }
+        bottomBar.onMenu = { [weak self] in self?.setMenuOpen(true) }
+        menuModel.onClose = { [weak self] in self?.setMenuOpen(false) }
+        menuModel.onOpensRawTwinsChange = { [weak self] opens in self?.setOpensRawTwins(opens) }
         strip.onSelect = { [weak self] index in
             guard let self else { return }
             self.navigate { $0.move(to: index) }
@@ -151,6 +165,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     // MARK: Opening
 
     func open(_ url: URL) {
+        setMenuOpen(false)
         let model = FolderModel(opening: url, hidesRawTwins: !opensRawTwins)
         if model.folder != folder?.folder {
             pipeline.removeAll()
@@ -326,6 +341,14 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         let modifiers = event.modifierFlags.intersection([.command, .option, .control])
         guard modifiers.isEmpty else { return false }
 
+        if isMenuOpen {
+            // The menu is modal: Esc closes it instead of quitting, other keys do nothing.
+            if event.keyCode == Key.escape || event.charactersIgnoringModifiers?.lowercased() == "m" {
+                setMenuOpen(false)
+            }
+            return true
+        }
+
         switch event.keyCode {
         case Key.escape:
             NSApp.terminate(nil)
@@ -351,6 +374,8 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
             case "b":
                 isBottomBarPinned.toggle()
                 setBottomBarVisible(isBottomBarPinned, animated: true)
+            case "m":
+                setMenuOpen(true)
             default:
                 return false
             }
@@ -373,7 +398,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     // MARK: Thumbnail strip
 
     private func mouseMoved(to point: CGPoint) {
-        guard !canvas.isHeldZoom else { return }
+        guard !canvas.isHeldZoom, !isMenuOpen else { return }
         if !isStripPinned,
            let show = CanvasGeometry.stripVisibilityChange(
                mouseY: point.y, viewHeight: canvas.bounds.height,
@@ -416,6 +441,17 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
                 self.bottomBarHost.isHidden = true
             }
         })
+    }
+
+    // MARK: Menu
+
+    private func setMenuOpen(_ open: Bool) {
+        guard open != isMenuOpen, let window else { return }
+        menuHost.isHidden = !open
+        canvas.ignoresGestures = open
+        window.makeFirstResponder(canvas)
+        // The mouse may have left the edge panels while they were covered.
+        if !open { mouseMoved(to: canvas.convert(window.mouseLocationOutsideOfEventStream, from: nil)) }
     }
 
     // MARK: EXIF panel
