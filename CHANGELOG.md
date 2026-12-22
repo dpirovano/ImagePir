@@ -3,6 +3,15 @@
 All notable changes to ImagePir. Versions follow `MAJOR.MINOR.PATCH`.
 Each section below is used as-is for the GitHub release notes (see `scripts/make-release.sh`).
 
+## [1.2.0] - 2026-12-22
+
+- Printing: press P or ⌘P, or use the new Print button in the bottom bar, to print the photo on
+  screen at full resolution, with a live preview. The macOS print panel brings every option of your
+  printer: paper size and type, quality, tray, color, copies, presets.
+- ImagePir's own section of the panel sets the photo's size (fit, fill or 10–400%), borders
+  (borderless if the printer supports it, the printer's minimum, or in millimeters) and position on
+  the sheet. It shows the printed size and resolution, and warns when the resolution is low.
+
 ## [1.1.0] - 2026-12-21
 
 - Updates: once a day ImagePir asks GitHub whether there is a new version and offers to download it.

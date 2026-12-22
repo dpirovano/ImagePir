@@ -63,6 +63,12 @@ Sources/ImagePir/
     ThumbnailStripView.swift   horizontal NSCollectionView
     InfoOverlayView.swift      SwiftUI, top-left corner
     ExifPanelView.swift        SwiftUI, right side panel
+  Printing/                    since 1.2.0
+    PrintLayout.swift          settings and geometry of the photo on the sheet
+    PrintPaper.swift           paper sizes with and without borders (Core Printing)
+    PhotoPrintView.swift       the printed page
+    PrintOptionsController.swift  ImagePir's section of the print panel
+    PrintController.swift      print operation, remembered settings
 Tests/ImagePirTests/           Swift Testing
 scripts/make-app.sh
 Resources/Info.plist, AppIcon.icns
@@ -120,6 +126,7 @@ Flow: `AppDelegate` receives the URL → `FolderModel` scans the folder and sets
 | M9 Languages ✅ | Interface in the system language with English fallback; 15 European languages (`.lproj` in the bundle) | |
 | M10 Menu ✅ | Menu button in the bar (or M): modal with sections on the left and content on the right; display settings (RAW twin filter) and about | |
 | M11 Updates ✅ | Check for the latest GitHub release (once a day or on request) and verified download of the zip, in the Updates section of the menu | A 1.0.2 copy finds, downloads and shows 1.0.3 in the Finder |
+| M12 Printing ✅ | macOS print panel (all the driver's options) with an ImagePir section for size, borders and position; borderless paper sizes through Core Printing | Panel and preview tried with a borderless and a non-borderless printer; page checked as PDF. Not yet tried on paper |
 
 ### Measurements after M6 (MacBook, files read from the photo disk, warm cache)
 

@@ -14,7 +14,8 @@ final class ImageCanvasView: NSView {
     let imageLayer = CALayer()  // internal for tests
     private let messageField = NSTextField(labelWithString: "")
     private var loaded: LoadedImage?
-    private var fullResolution: CGImage?
+    /// The displayed image at full size, once decoded.
+    private(set) var fullResolution: CGImage?
 
     /// How the image is shown. Zoom values: 1 = 100% (one image pixel per screen pixel).
     enum ZoomState: Equatable {
@@ -34,7 +35,7 @@ final class ImageCanvasView: NSView {
 
     static let maxZoom: CGFloat = 8
 
-    /// While the menu covers the photo: clicks, wheel and pinches that its views don't use
+    /// While the menu or the print panel covers the photo: clicks, wheel and pinches that its views don't use
     /// travel up to the canvas, and must not move or zoom the photo.
     var ignoresGestures = false
 

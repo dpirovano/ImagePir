@@ -8,6 +8,7 @@ final class BottomBarModel {
     var zoom: CGFloat?
 
     @ObservationIgnored var onZoom: ((CGFloat?) -> Void)?
+    @ObservationIgnored var onPrint: (() -> Void)?
     @ObservationIgnored var onMenu: (() -> Void)?
 
     var zoomText: String {
@@ -16,7 +17,7 @@ final class BottomBarModel {
     }
 }
 
-/// Bar that slides in from the bottom edge: zoom presets and the button that opens the menu.
+/// Bar that slides in from the bottom edge: zoom presets and the buttons that print and open the menu.
 struct BottomBarView: View {
     static let height: CGFloat = 44
 
@@ -44,6 +45,12 @@ struct BottomBarView: View {
                 .padding(.leading, 4)
 
             Spacer(minLength: 16)
+
+            Button {
+                model.onPrint?()
+            } label: {
+                Label("Print", systemImage: "printer")
+            }
 
             Button {
                 model.onMenu?()
