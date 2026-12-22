@@ -42,6 +42,9 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private var opensRawTwins = UserDefaults.standard.object(forKey: "OpensRawTwins") as? Bool ?? true {
         didSet { UserDefaults.standard.set(opensRawTwins, forKey: "OpensRawTwins") }
     }
+    private let printer = PrintController()
+    /// From the print command until its panel closes.
+    private var isPrinting = false
     private var folder: FolderModel?
     private var watcher: FolderWatcher?
     private var loadTask: Task<Void, Never>?
@@ -141,6 +144,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
             self.canvas.setZoom(zoom)
             self.window?.makeFirstResponder(self.canvas)
         }
+        bottomBar.onPrint = { [weak self] in self?.printCurrent() }
         bottomBar.onMenu = { [weak self] in self?.setMenuOpen(true) }
         menuModel.onClose = { [weak self] in self?.setMenuOpen(false) }
         menuModel.onOpensRawTwinsChange = { [weak self] opens in self?.setOpensRawTwins(opens) }
@@ -331,6 +335,36 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         return ImageLoader.loadFullResolution(url: url)
     }
 
+    // MARK: Printing
+
+    var canPrint: Bool { displayed != nil && !isMenuOpen && !isPrinting && !canvas.isHeldZoom }
+
+    /// Opens the print panel for the displayed photo, which stays the one being printed
+    /// even if the folder changes meanwhile.
+    func printCurrent() {
+        guard canPrint, let displayed, let window else { return }
+        isPrinting = true
+        canvas.ignoresGestures = true
+        let (url, image) = displayed
+        let decoded = canvas.fullResolution
+        Task {
+            var full = decoded
+            if full == nil { full = await Self.decodeFullResolution(url)?.image }
+            // The strip and the bar still work during the decode: don't print a photo that is
+            // no longer the one on screen.
+            guard self.displayed?.url == url, !isMenuOpen else { return printingEnded() }
+            printer.print(title: url.deletingPathExtension().lastPathComponent, preview: image.image, full: full ?? image.image, on: window) { [weak self] in
+                self?.printingEnded()
+            }
+        }
+    }
+
+    private func printingEnded() {
+        isPrinting = false
+        canvas.ignoresGestures = isMenuOpen
+        window?.makeFirstResponder(canvas)
+    }
+
     // MARK: Keyboard
 
     private enum Key {
@@ -342,6 +376,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     private func handleKey(_ event: NSEvent) -> Bool {
         let modifiers = event.modifierFlags.intersection([.command, .option, .control])
         guard modifiers.isEmpty else { return false }
+        if isPrinting { return true } // the full-size photo is being decoded for the print panel
 
         if isMenuOpen {
             // The menu is modal: Esc closes it instead of quitting, other keys do nothing.
@@ -378,6 +413,8 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
                 setBottomBarVisible(isBottomBarPinned, animated: true)
             case "m":
                 setMenuOpen(true)
+            case "p":
+                printCurrent()
             default:
                 return false
             }
@@ -400,7 +437,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     // MARK: Thumbnail strip
 
     private func mouseMoved(to point: CGPoint) {
-        guard !canvas.isHeldZoom, !isMenuOpen else { return }
+        guard !canvas.isHeldZoom, !isMenuOpen, !isPrinting else { return }
         if !isStripPinned,
            let show = CanvasGeometry.stripVisibilityChange(
                mouseY: point.y, viewHeight: canvas.bounds.height,
@@ -459,7 +496,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
     /// An automatic check found a new version: show it, unless the menu is already in use
     /// (its Updates section has it anyway).
     private func proposeUpdate() {
-        guard hasContent, !isMenuOpen else { return }
+        guard hasContent, !isMenuOpen, !isPrinting else { return }
         menuModel.section = .updates
         setMenuOpen(true)
     }

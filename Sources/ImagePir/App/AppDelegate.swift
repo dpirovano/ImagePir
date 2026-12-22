@@ -2,7 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private let updates = UpdateController()
     private lazy var viewer = ViewerWindowController(updates: updates)
 
@@ -66,6 +66,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    // MARK: Printing
+
+    @objc func printDocument(_ sender: Any?) {
+        viewer.printCurrent()
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        menuItem.action == #selector(printDocument(_:)) ? viewer.canPrint : true
+    }
+
     // MARK: Menu (hidden in full screen, but provides the keyboard shortcuts)
 
     private func makeMainMenu() -> NSMenu {
@@ -83,6 +93,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let fileMenu = NSMenu(title: loc("File"))
         fileMenu.addItem(withTitle: loc("Open…"), action: #selector(openDocument(_:)), keyEquivalent: "o")
         fileMenu.addItem(withTitle: loc("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        fileMenu.addItem(.separator())
+        fileMenu.addItem(withTitle: loc("Print…"), action: #selector(printDocument(_:)), keyEquivalent: "p")
         main.addItem(submenu: fileMenu, title: loc("File"))
 
         return main

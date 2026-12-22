@@ -53,7 +53,7 @@ If building the tests reports "plugin for module 'TestingMacros' not found" on e
 | Trackpad pinch | free zoom around your fingers; the zoom stays until you change it (below the fitted view it returns to fit-to-screen) |
 | Two fingers when zoomed | pan the image |
 | Mouse at the top edge | shows the thumbnail strip with each file's name (click to open, scroll wheel to scroll it) |
-| Mouse at the bottom edge | shows the bottom bar: Reset zoom, Fit, 100%, 200%, current zoom and the Menu button |
+| Mouse at the bottom edge | shows the bottom bar: Reset zoom, Fit, 100%, 200%, current zoom, the Print button and the Menu button |
 | Mouse at the right edge | shows the EXIF panel (file, image, capture, location, IPTC, all tags) |
 
 ## Keys
@@ -68,6 +68,7 @@ If building the tests reports "plugin for module 'TestingMacros' not found" on e
 | I | pin / unpin the EXIF panel on the right |
 | B | pin / unpin the bottom bar |
 | M | open / close the menu |
+| P or ⌘P | print the photo |
 | ⌘O | open |
 | Esc | closes the menu if it is open, otherwise quits |
 | ⌘Q | quit |
@@ -81,6 +82,20 @@ Opens from the Menu button in the bottom bar or with M; closes with ✕, Esc, M 
 - **About**: version, license, source code and contact.
 
 To add a section: a case in `MenuSection` and its view in `MenuView` (`Sources/ImagePir/UI/MenuView.swift`).
+
+## Printing
+
+P, ⌘P or the Print button in the bottom bar opens the macOS print panel for the photo on screen, with a live preview. Copies, paper size and orientation, and everything the printer's driver offers (quality, paper type, tray, color, presets…), are the panel's own controls, so they depend on the printer. The **ImagePir** section adds:
+
+- **Size**: Fit (the whole photo), Fill (covers the area and crops the rest) or Custom (10–400% of the fitted size).
+- **Borders**: Borderless, the printer's minimum, or a width in millimeters.
+- **Position** on the sheet, and the resulting paper, size in centimeters and pixels per inch, with a warning below 150.
+
+ImagePir's choices are remembered and are part of the presets saved in the panel; printer and paper are remembered until you quit.
+
+For macOS, borderless printing is a separate paper size ("A4 Borderless"): choosing Borderless selects it, and is not available if the printer has none for that size. The Paper Size menu of the panel may keep showing the name of the size with borders; the preview and the paper named in ImagePir's section are the ones that are printed.
+
+The code is in `Sources/ImagePir/Printing/`: `PrintLayout` (geometry), `PrintPaper` (borderless paper sizes, through Core Printing), `PhotoPrintView` (the page), `PrintOptionsController` (ImagePir's section) and `PrintController`.
 
 ## Languages
 

@@ -1,6 +1,6 @@
 # ImagePir — Base document for the promotional website
 
-Software version described: **1.1.0** (December 2026).
+Software version described: **1.2.0** (December 2026).
 Purpose of the document: give an AI agent (or a web designer) everything needed to build the ImagePir website without having to read the code. All the features listed are **actually present** in the app; section 9 lists what is **not** there, so as not to promise anything false.
 
 ---
@@ -90,7 +90,7 @@ All the formats the Mac can read, including:
 
 ### 4.7 Bottom bar
 - Appears at the bottom edge of the screen; **B key** to pin it.
-- Contains the zoom controls and the **Menu** button (also the **M key**), which opens a box with the sections on the left and the content on the right.
+- Contains the zoom controls, the **Print** button (see 4.12) and the **Menu** button (also the **M key**), which opens a box with the sections on the left and the content on the right.
 - **Menu › Display settings:** **"Open RAW with JPEG twin"** option: if you turn it off, browsing the folder skips RAW files that have a JPEG or HEIC with the same name — useful for those who shoot RAW+JPEG and do not want to see every photo twice.
 - **Menu › Updates:** automatic check once a day (can be turned off) or with "Check now"; if there is a new version it downloads it, verifies its integrity and shows it in the Finder, ready to replace the old one.
 - **Menu › About:** version, license, source code and contact.
@@ -126,6 +126,11 @@ How it does it (for the "technology" section, in plain language):
 - The license text is included in the download (`LICENSE.txt`) and inside the app; copyright and license also appear in "About ImagePir".
 - Copyright: © 2026 Daniele Pirovano. Contact: imagepir@alpenglow.it.
 
+### 4.12 Printing (since 1.2.0)
+- **P**, **⌘P** or the Print button: prints the photo on screen at full resolution, with a live preview.
+- Uses the macOS print panel, so **every option of the printer's driver** is there: paper size and type, quality, tray, color, copies, presets. Which ones appear depends on the printer.
+- ImagePir adds the photo layout: **fit, fill or custom size**, **borderless** (if the printer supports it), minimum or custom borders, position on the sheet, printed size in cm and resolution, with a warning when it is too low.
+
 ## 5. Shortcuts (table ready for a "Guide" page)
 
 ### Mouse and trackpad
@@ -139,7 +144,7 @@ How it does it (for the "technology" section, in plain language):
 | Pinch (trackpad) | free zoom |
 | Two fingers (when zoomed) | move the image |
 | Mouse at the **top** edge | thumbnail strip |
-| Mouse at the **bottom** edge | zoom bar and Menu button |
+| Mouse at the **bottom** edge | zoom bar, Print and Menu buttons |
 | Mouse at the **right** edge | EXIF panel |
 
 ### Keyboard
@@ -153,6 +158,7 @@ How it does it (for the "technology" section, in plain language):
 | I | pin/unpin the EXIF panel |
 | B | pin/unpin the bottom bar |
 | M | open/close the menu |
+| P or ⌘P | print the photo |
 | ⌘O | open photo or folder |
 | Esc | closes the menu if it is open, otherwise quits |
 | ⌘Q | quit |
@@ -164,7 +170,7 @@ How it does it (for the "technology" section, in plain language):
 - Category: Photography.
 
 ## 7. Distribution status
-The repository includes `scripts/make-release.sh`, which prepares the download package: a **universal** `ImagePir-<version>.zip` (app + `LICENSE.txt`), its **SHA-256** checksum and the release notes taken from `CHANGELOG.md`. The package is distributed through **GitHub Releases**. The app is signed only locally (ad-hoc), **not notarized by Apple**, not on the App Store, not sandboxed. The code is on GitHub: `https://github.com/dpirovano/ImagePir` (current version 1.1.0).
+The repository includes `scripts/make-release.sh`, which prepares the download package: a **universal** `ImagePir-<version>.zip` (app + `LICENSE.txt`), its **SHA-256** checksum and the release notes taken from `CHANGELOG.md`. The package is distributed through **GitHub Releases**. The app is signed only locally (ad-hoc), **not notarized by Apple**, not on the App Store, not sandboxed. The code is on GitHub: `https://github.com/dpirovano/ImagePir` (current version 1.2.0).
 
 The **1.1.0 release is published** on GitHub Releases: the site's "Download" button can link to it.
 
@@ -189,11 +195,12 @@ One main page (one-page) + support pages:
 6. **EXIF data:** screenshot of the panel with the sections.
 7. **Supported formats:** grid of badges (JPEG, PNG, HEIC, WebP, AVIF, JXL, PSD, RAW…).
 8. **Performance:** the section 4.9 table in simplified form.
-9. **Languages:** badges with the 15 languages.
-10. **Privacy:** "No account. No tracking. Online only for updates, if you want. It doesn't touch your photos."
-11. **Shortcuts:** table (section 5), possibly as a "Guide" page.
-12. **Requirements (macOS 14+, Apple Silicon and Intel) + Download + FAQ + link to GitHub.**
-13. **Footer:** contacts (imagepir@alpenglow.it), license (GPL-3.0, link to the full text), privacy.
+9. **Printing:** screenshot of the print panel with the ImagePir section (section 4.12).
+10. **Languages:** badges with the 15 languages.
+11. **Privacy:** "No account. No tracking. Online only for updates, if you want. It doesn't touch your photos."
+12. **Shortcuts:** table (section 5), possibly as a "Guide" page.
+13. **Requirements (macOS 14+, Apple Silicon and Intel) + Download + FAQ + link to GitHub.**
+14. **Footer:** contacts (imagepir@alpenglow.it), license (GPL-3.0, link to the full text), privacy.
 
 ### Suggested FAQ
 - *Does it modify or delete my photos?* No, it is only a viewer.
@@ -204,6 +211,7 @@ One main page (one-page) + support pages:
 - *Does it work on Windows/iPhone?* No, Mac only.
 - *How do I switch from a RAW to the twin JPEG?* Option in Menu › Display settings.
 - *Does it collect data?* No.
+- *Can I print?* Yes, one photo per sheet, with all the options of your printer and, if it supports it, borderless.
 
 ### Tone and style
 - Direct, sober tone, a tool for photographers: few adjectives, concrete facts, numbers.
@@ -214,7 +222,7 @@ One main page (one-page) + support pages:
 - It is not an editor: no editing, retouching, cropping, filters or saved rotation.
 - It does not delete, move or rename files; it has no trash.
 - No slideshow, side-by-side comparison, star ratings/labels, custom sorting or search.
-- No export/format conversion, no printing, no sharing.
+- No export/format conversion, no sharing. It prints one photo per sheet: no contact sheets.
 - No video support.
 - It does not develop RAW with adjustments (it shows the macOS default development).
 - macOS only: no Windows, Linux, iOS.
@@ -228,7 +236,7 @@ One main page (one-page) + support pages:
 | Item | Value |
 |------|-------|
 | Name | ImagePir |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Platform | macOS 14+, universal (Apple Silicon + Intel) |
 | Technology | Swift 6, AppKit/SwiftUI, ImageIO, Core Image; no external dependencies |
 | Bundle ID | io.github.dpirovano.ImagePir |
@@ -237,4 +245,4 @@ One main page (one-page) + support pages:
 | Maximum zoom | 800% |
 | Photos in cache | 7 |
 | License | GNU GPL v3 (free software) |
-| Automated tests | 96 unit tests in 14 suites, in the repository |
+| Automated tests | 110 unit tests in 16 suites, in the repository |
