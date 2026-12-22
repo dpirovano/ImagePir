@@ -172,7 +172,7 @@ How it does it (for the "technology" section, in plain language):
 ## 7. Distribution status
 The repository includes `scripts/make-release.sh`, which prepares the download package: a **universal** `ImagePir-<version>.zip` (app + `LICENSE.txt`), its **SHA-256** checksum and the release notes taken from `CHANGELOG.md`. The package is distributed through **GitHub Releases**. The app is signed only locally (ad-hoc), **not notarized by Apple**, not on the App Store, not sandboxed. The code is on GitHub: `https://github.com/dpirovano/ImagePir` (current version 1.2.0).
 
-The **1.1.0 release is published** on GitHub Releases: the site's "Download" button can link to it.
+The **1.2.0 release is published** on GitHub Releases: the site's "Download" button can link to it.
 
 Because the app is not notarized, on first launch macOS may say it cannot verify it. The site needs a mini-guide "How to open the app the first time": System Settings › Privacy & Security › **Open Anyway**. Also show the SHA-256 and how to verify it (`shasum -a 256 -c ImagePir-<version>.zip.sha256`).
 
